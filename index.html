@@ -82,7 +82,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <button id="cp" class="s">コピー</button>
 </details>
 <details><summary>m4a Convert</summary>
-<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn" for="cfp" aria-label="ファイルを追加" style="font-size:26px;line-height:24px;padding:8px 18px;margin-top:6px">+</label><input id="cfp" type="file" accept="audio/*,.opus,.webm,.ogg,.mp3,.m4a" multiple hidden></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label class="btn" for="cfp" aria-label="ファイルを追加" style="font-size:26px;line-height:24px;padding:8px 18px;text-align:center">+</label><label class="btn" for="cfd" aria-label="フォルダを追加" style="font-size:20px;line-height:24px;padding:8px 18px;text-align:center">📁</label></div><input id="cfp" type="file" accept="audio/*,.opus,.webm,.ogg,.mp3,.wav,.flac" multiple hidden><input id="cfd" type="file" webkitdirectory multiple hidden></div>
 <code id="ccmd"></code>
 <button id="ccp" class="s">コピー</button>
 <p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
@@ -254,11 +254,14 @@ function cmd(){const u=$('yurl').value.trim()||'URL';
  $('cmd').textContent=`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail -o "%(title)s.%(ext)s" "${u}"`}
 $('yurl').oninput=cmd;cmd();
 function ccmd(){const ns=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
- $('ccmd').textContent=ns.length?ns.map(n=>`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`).join('; '):`for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
+ $('ccmd').textContent=ns.length?ns.map(n=>`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`).join('; '):`for f in *.opus *.mp3 *.webm */*.opus */*.mp3 */*.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
 $('cf').oninput=ccmd;ccmd();
-$('cfp').onchange=e=>{const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
- for(const f of e.target.files)if(!cur.includes(f.name))cur.push(f.name);
- $('cf').value=cur.join('\n');e.target.value='';ccmd()};
+const AUD=/\.(opus|mp3|webm|ogg|wav|flac|aac)$/i;
+function addNames(fs,dir){const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ for(const f of fs){const p=dir?(f.webkitRelativePath||f.name):f.name;if(dir&&!AUD.test(p))continue;if(!cur.includes(p))cur.push(p)}
+ $('cf').value=cur.join('\n');ccmd()}
+$('cfp').onchange=e=>{addNames(e.target.files,0);e.target.value=''};
+$('cfd').onchange=e=>{addNames(e.target.files,1);e.target.value=''};
 $('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
