@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="m4a">
+<meta name="apple-mobile-web-app-title" content="🍓🫐">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>m4a ライブラリ</title>
+<title>🍓🫐</title>
 <style>
 :root{--bg:#000;--sf:#1c1c1e;--ln:#3a3a3c;--tx:#fff;--sb:#98989d;--ac:#850120;--hi:#ff6b85;--cr:#850120;--ink:#060608;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -72,24 +72,24 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 </style>
 </head>
 <body>
-<header><h1>m4a ライブラリ</h1><label class="btn" for="pick" aria-label="取り込み" style="font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
+<header><h1>🍓🫐</h1><label class="btn" for="pick" aria-label="取り込み" style="font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
 <main>
 <section id="vlib">
-<details><summary>YouTubeからダウンロードするコマンド</summary>
-<input id="yurl" placeholder="YouTubeのURLを貼り付け" inputmode="url">
+<details><summary>m4a DL</summary>
+<input id="yurl" inputmode="url">
 <select id="ymode"><option value="c">最高音質で取得して、320kのm4aに変換</option><option value="d">m4aをそのまま取得(変換なし・速い)</option></select>
 <code id="cmd"></code>
 <button id="cp" class="s">コピー</button>
-<p class="hint">a-Shellに貼り付けて実行すると、ファイルアプリの「このiPad内」→「a-Shell」フォルダに保存されます。保存後に「+」で選びます。</p></details>
-<details><summary>opus・mp3をm4aに変換するコマンド</summary>
-<input id="cf" placeholder="ファイル名(例: 曲名.opus)空欄なら全部まとめて">
+</details>
+<details><summary>m4a Convert</summary>
+<input id="cf">
 <code id="ccmd"></code>
 <button id="ccp" class="s">コピー</button>
 <p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
-<details><summary>m4aのタグを確認</summary>
-<label class="btn" for="ck" style="display:inline-block;margin:6px 0">m4aを選ぶ</label><input id="ck" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden>
+<details><summary>m4a Tag</summary>
+<label class="btn" for="ck" aria-label="m4aを選ぶ" style="display:inline-block;margin:6px 0;font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="ck" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden>
 <div id="cres"></div>
-<p class="hint">ダウンロードや変換をしたm4aを選ぶと、中に入っているタグ、ジャケット、形式、長さ、ビットレートを確認できます。ライブラリには取り込まれません。</p></details>
+</details>
 <ul id="list"></ul>
 <p id="empty" class="hint">曲がありません。「+」からm4aを選んでください。</p>
 </section>
@@ -179,7 +179,7 @@ $('back').onclick=()=>show(false);
 $('pick').onchange=async e=>{
  const fs=[...e.target.files];let last=-1;
  for(const f of fs){const buf=await f.arrayBuffer(),t=readTags(buf);
-  const rec={title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',genre:t.genre||'',blob:new Blob([buf],{type:'audio/mp4'}),done:0};
+  const rec={title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',genre:t.genre||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
   rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id}
  e.target.value='';await load();
  if(fs.length===1){openEdit(lib.findIndex(r=>r.id===last))}else if(fs.length)toast(fs.length+'曲を取り込みました。●の曲を編集してください');
@@ -252,7 +252,7 @@ if('mediaSession' in navigator){const m=navigator.mediaSession;
 
 /* ---------- ダウンロードコマンド ---------- */
 function cmd(){const u=$('yurl').value.trim()||'URL',o='-o "%(title)s.%(ext)s"';
- $('cmd').textContent=$('ymode').value==='c'?`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K ${o} "${u}"`:`yt-dlp -f "ba[ext=m4a]" ${o} "${u}"`}
+ $('cmd').textContent=$('ymode').value==='c'?`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail ${o} "${u}"`:`yt-dlp -f "ba[ext=m4a]" --embed-thumbnail ${o} "${u}"`}
 $('yurl').oninput=cmd;$('ymode').onchange=cmd;cmd();
 function ccmd(){const n=$('cf').value.trim();
  $('ccmd').textContent=n?`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`:`for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
@@ -260,6 +260,7 @@ $('cf').oninput=ccmd;ccmd();
 $('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
+function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find(b=>b.t==='moov'),ud=kids(u,m.s+m.h,m.e).find(b=>b.t==='udta'),me=kids(u,ud.s+ud.h,ud.e).find(b=>b.t==='meta'),il=kids(u,me.s+me.h+4,me.e).find(b=>b.t==='ilst'),cv=kids(u,il.s+il.h,il.e).find(b=>b.t==='covr'),d=kids(u,cv.s+cv.h,cv.e)[0];return new Blob([u.slice(d.s+16,d.e)],{type:u[d.s+11]===14?'image/png':'image/jpeg'})}catch{return null}}
 /* ---------- タグ確認 ---------- */
 const CODEC={mp4a:'AAC',alac:'Apple Lossless',Opus:'Opus(m4aとしては非対応のことがあります)'};
 let ckUrls=[];
