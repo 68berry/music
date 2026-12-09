@@ -61,6 +61,13 @@ footer{background:var(--sf);border-top:1px solid var(--ln);padding:8px 16px calc
 .ib button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .ib button:focus-visible{outline-color:var(--ink)}
 select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0}
+.ck{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px}
+.ck b{font-weight:400;overflow-wrap:anywhere}
+.ck dl{display:grid;grid-template-columns:8em 1fr;gap:4px 8px;margin:8px 0 0}
+.ck dt{color:var(--sb);font-size:13px}
+.ck dd{margin:0;overflow-wrap:anywhere}
+.ck .no{color:var(--sb)}
+.ck img{width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -79,6 +86,10 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 <code id="ccmd"></code>
 <button id="ccp" class="s">コピー</button>
 <p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
+<details><summary>m4aのタグを確認</summary>
+<label class="btn" for="ck" style="display:inline-block;margin:6px 0">m4aを選ぶ</label><input id="ck" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden>
+<div id="cres"></div>
+<p class="hint">ダウンロードや変換をしたm4aを選ぶと、中に入っているタグ、ジャケット、形式、長さ、ビットレートを確認できます。ライブラリには取り込まれません。</p></details>
 <ul id="list"></ul>
 <p id="empty" class="hint">曲がありません。「+」からm4aを選んでください。</p>
 </section>
@@ -241,13 +252,49 @@ if('mediaSession' in navigator){const m=navigator.mediaSession;
 
 /* ---------- ダウンロードコマンド ---------- */
 function cmd(){const u=$('yurl').value.trim()||'URL',o='-o "%(title)s.%(ext)s"';
- $('cmd').textContent=$('ymode').value==='c'?`cd ~/Documents && yt-dlp -f ba -x --audio-format m4a --audio-quality 320K ${o} "${u}"`:`cd ~/Documents && yt-dlp -f "ba[ext=m4a]" ${o} "${u}"`}
+ $('cmd').textContent=$('ymode').value==='c'?`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K ${o} "${u}"`:`yt-dlp -f "ba[ext=m4a]" ${o} "${u}"`}
 $('yurl').oninput=cmd;$('ymode').onchange=cmd;cmd();
 function ccmd(){const n=$('cf').value.trim();
- $('ccmd').textContent=n?`cd ~/Documents && ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`:`cd ~/Documents && for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
+ $('ccmd').textContent=n?`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`:`for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
 $('cf').oninput=ccmd;ccmd();
 $('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+
+/* ---------- タグ確認 ---------- */
+const CODEC={mp4a:'AAC',alac:'Apple Lossless',Opus:'Opus(m4aとしては非対応のことがあります)'};
+let ckUrls=[];
+function inspect(buf,size){
+ const u=new Uint8Array(buf),top=kids(u,0,u.length),m=top.find(b=>b.t==='moov');
+ if(!m)throw new Error('m4a(MP4)形式ではないようです');
+ const o={frag:top.some(b=>b.t==='moof')},mk=kids(u,m.s+m.h,m.e);
+ for(const t of mk.filter(b=>b.t==='trak')){
+  const md=kids(u,t.s+t.h,t.e).find(b=>b.t==='mdia');if(!md)continue;
+  const mc=kids(u,md.s+md.h,md.e),h=mc.find(b=>b.t==='mdhd'),mi=mc.find(b=>b.t==='minf'),hd=mc.find(b=>b.t==='hdlr');
+  if(!h||!mi||(hd&&String.fromCharCode(u[hd.s+16],u[hd.s+17],u[hd.s+18],u[hd.s+19])!=='soun'))continue;
+  const v=u[h.s+8],ts=rd(u,h.s+(v?28:20)),du=v?rd(u,h.s+32)*4294967296+rd(u,h.s+36):rd(u,h.s+24);
+  const st=kids(u,mi.s+mi.h,mi.e).find(b=>b.t==='stbl'),sd=st&&kids(u,st.s+st.h,st.e).find(b=>b.t==='stsd');
+  if(sd){o.codec=String.fromCharCode(u[sd.s+20],u[sd.s+21],u[sd.s+22],u[sd.s+23]);o.sec=ts?du/ts:0;break}
+ }
+ o.kbps=o.sec?Math.round(size*8/o.sec/1000):0;
+ try{const ud=mk.find(b=>b.t==='udta'),me=kids(u,ud.s+ud.h,ud.e).find(b=>b.t==='meta'),il=kids(u,me.s+me.h+4,me.e).find(b=>b.t==='ilst'),cv=kids(u,il.s+il.h,il.e).find(b=>b.t==='covr'),d=kids(u,cv.s+cv.h,cv.e)[0];
+  o.cover=new Blob([u.slice(d.s+16,d.e)],{type:u[d.s+11]===14?'image/png':'image/jpeg'})}catch{}
+ return o;
+}
+$('ck').onchange=async e=>{
+ const fs=[...e.target.files];ckUrls.forEach(URL.revokeObjectURL);ckUrls=[];$('cres').innerHTML='';
+ for(const f of fs){
+  let h=`<div class="ck"><b>${E(f.name)}</b>`;
+  try{const buf=await f.arrayBuffer(),t=readTags(buf),o=inspect(buf,f.size);
+   const R=(n,v)=>`<dt>${n}</dt><dd>${v?E(v):'<span class="no">なし</span>'}</dd>`;
+   const mm=o.sec?Math.floor(o.sec/60)+':'+String(Math.round(o.sec%60)).padStart(2,'0'):'';
+   h+='<dl>'+F.map(([k,n])=>R(n.replace(/(例.*)/,'').replace(/\(.*\)/,''),t[k])).join('')+R('ジャケット',o.cover?'あり':'')+R('形式',o.codec?(CODEC[o.codec]||o.codec):'')+R('長さ',mm)+R('ビットレート(概算)',o.kbps?o.kbps+' kbps':'')+'</dl>';
+   if(o.frag)h+='<p class="hint">分割(fragmented)形式です。タグの書き込みには対応していません。</p>';
+   if(o.cover){const url=URL.createObjectURL(o.cover);ckUrls.push(url);h+=`<img src="${url}" alt="ジャケット">`}
+  }catch(x){h+=`<p class="hint">読み取れませんでした: ${E(x.message)}</p>`}
+  $('cres').insertAdjacentHTML('beforeend',h+'</div>');
+ }
+ e.target.value='';
+};
 
 load();
 </script>
