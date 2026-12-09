@@ -68,6 +68,7 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 .ck dd{margin:0;overflow-wrap:anywhere}
 .ck .no{color:var(--sb)}
 .ck img{width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
+textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0;resize:vertical}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -77,12 +78,11 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 <section id="vlib">
 <details><summary>m4a DL</summary>
 <input id="yurl" inputmode="url">
-<select id="ymode"><option value="c">最高音質で取得して、320kのm4aに変換</option><option value="d">m4aをそのまま取得(変換なし・速い)</option></select>
 <code id="cmd"></code>
 <button id="cp" class="s">コピー</button>
 </details>
 <details><summary>m4a Convert</summary>
-<input id="cf">
+<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn" for="cfp" aria-label="ファイルを追加" style="font-size:26px;line-height:24px;padding:8px 18px;margin-top:6px">+</label><input id="cfp" type="file" accept="audio/*,.opus,.webm,.ogg,.mp3,.m4a" multiple hidden></div>
 <code id="ccmd"></code>
 <button id="ccp" class="s">コピー</button>
 <p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
@@ -91,7 +91,6 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 <div id="cres"></div>
 </details>
 <ul id="list"></ul>
-<p id="empty" class="hint">曲がありません。「+」からm4aを選んでください。</p>
 </section>
 <section id="vedit" hidden>
 <div id="form"></div>
@@ -102,7 +101,7 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 </section>
 </main>
 <div id="toast" role="status"></div>
-<footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt">再生する曲を選んでください</b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div></footer>
+<footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div></footer>
 <section id="vpl" hidden>
 <div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
 <div id="art"><img id="vart" alt="" hidden></div>
@@ -120,8 +119,9 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 <script>
 const $=id=>document.getElementById(id);
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const F=[['title','曲名'],['artist','アーティスト'],['album','アルバム'],['albumartist','アルバムアーティスト'],['date','リリース日(例 2012-03-14)'],['genre','ジャンル']];
-const CH=['artist','album','albumartist','genre'];
+const nd=d=>String(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*/,'$1$2$3');
+const F=[['title','曲名'],['artist','アーティスト'],['album','アルバム'],['albumartist','アルバムアーティスト'],['date','リリース日(例 20001231)']];
+const CH=['artist','album','albumartist'];
 
 /* ---------- 保存(IndexedDB) ---------- */
 const dbp=new Promise((ok,ng)=>{const q=indexedDB.open('m4a',1);q.onupgradeneeded=()=>q.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)});
@@ -161,7 +161,6 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clear
 async function load(){lib=await tx('readonly',s=>s.getAll());renderList()}
 function renderList(){
  $('list').innerHTML=lib.map((r,i)=>`<li data-i="${i}" class="${i===pi?'on':''}"><div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}<button data-e="${i}">編集</button></li>`).join('');
- $('empty').hidden=!!lib.length;
 }
 $('list').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);const li=e.target.closest('li');if(li)play(+li.dataset.i,true)};
 
@@ -172,14 +171,14 @@ function chips(){
 }
 $('form').onclick=e=>{const b=e.target.closest('.chips button');if(b)$('f_'+b.dataset.k).value=b.dataset.v};
 function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;if(edit)scrollTo(0,0)}
-function openEdit(i){ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=ed[k]||'');chips();show(true)}
+function openEdit(i){ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
 $('back').onclick=()=>show(false);
 
 /* ---------- 取り込み ---------- */
 $('pick').onchange=async e=>{
  const fs=[...e.target.files];let last=-1;
  for(const f of fs){const buf=await f.arrayBuffer(),t=readTags(buf);
-  const rec={title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',genre:t.genre||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
+  const rec={title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
   rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id}
  e.target.value='';await load();
  if(fs.length===1){openEdit(lib.findIndex(r=>r.id===last))}else if(fs.length)toast(fs.length+'曲を取り込みました。●の曲を編集してください');
@@ -198,12 +197,12 @@ $('srch').onclick=async()=>{
 $('res').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const h=hits[+b.dataset.i];
  $('f_title').value=h.trackName;$('f_artist').value=h.artistName;$('f_album').value=h.collectionName||'';
  if(!$('f_albumartist').value)$('f_albumartist').value=h.artistName;
- $('f_date').value=(h.releaseDate||'').slice(0,10);$('f_genre').value=h.primaryGenreName||'';
+ $('f_date').value=nd((h.releaseDate||'').slice(0,10));
  pend=(h.artworkUrl100||'').replace('100x100bb','600x600bb');toast('候補を反映しました')};
 
 /* ---------- 保存・書き出し・削除 ---------- */
 $('save').onclick=async()=>{
- const r=ed,t={};F.forEach(([k])=>t[k]=$('f_'+k).value.trim());Object.assign(r,t);
+ const r=ed,t={};F.forEach(([k])=>t[k]=$('f_'+k).value.trim());t.date=nd(t.date);Object.assign(r,t);
  let note='';
  if(pend){try{r.art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
  let art=null;if(r.art)art={bytes:new Uint8Array(await r.art.arrayBuffer()),flag:r.art.type==='image/png'?14:13};
@@ -251,12 +250,15 @@ if('mediaSession' in navigator){const m=navigator.mediaSession;
  try{m.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch{}}
 
 /* ---------- ダウンロードコマンド ---------- */
-function cmd(){const u=$('yurl').value.trim()||'URL',o='-o "%(title)s.%(ext)s"';
- $('cmd').textContent=$('ymode').value==='c'?`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail ${o} "${u}"`:`yt-dlp -f "ba[ext=m4a]" --embed-thumbnail ${o} "${u}"`}
-$('yurl').oninput=cmd;$('ymode').onchange=cmd;cmd();
-function ccmd(){const n=$('cf').value.trim();
- $('ccmd').textContent=n?`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`:`for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
+function cmd(){const u=$('yurl').value.trim()||'URL';
+ $('cmd').textContent=`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail -o "%(title)s.%(ext)s" "${u}"`}
+$('yurl').oninput=cmd;cmd();
+function ccmd(){const ns=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ $('ccmd').textContent=ns.length?ns.map(n=>`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`).join('; '):`for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
 $('cf').oninput=ccmd;ccmd();
+$('cfp').onchange=e=>{const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ for(const f of e.target.files)if(!cur.includes(f.name))cur.push(f.name);
+ $('cf').value=cur.join('\n');e.target.value='';ccmd()};
 $('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
@@ -288,7 +290,7 @@ $('ck').onchange=async e=>{
   try{const buf=await f.arrayBuffer(),t=readTags(buf),o=inspect(buf,f.size);
    const R=(n,v)=>`<dt>${n}</dt><dd>${v?E(v):'<span class="no">なし</span>'}</dd>`;
    const mm=o.sec?Math.floor(o.sec/60)+':'+String(Math.round(o.sec%60)).padStart(2,'0'):'';
-   h+='<dl>'+F.map(([k,n])=>R(n.replace(/(例.*)/,'').replace(/\(.*\)/,''),t[k])).join('')+R('ジャケット',o.cover?'あり':'')+R('形式',o.codec?(CODEC[o.codec]||o.codec):'')+R('長さ',mm)+R('ビットレート(概算)',o.kbps?o.kbps+' kbps':'')+'</dl>';
+   h+='<dl>'+F.map(([k,n])=>R(n.replace(/[(（].*$/,''),t[k])).join('')+R('ジャケット',o.cover?'あり':'')+R('形式',o.codec?(CODEC[o.codec]||o.codec):'')+R('長さ',mm)+R('ビットレート(概算)',o.kbps?o.kbps+' kbps':'')+'</dl>';
    if(o.frag)h+='<p class="hint">分割(fragmented)形式です。タグの書き込みには対応していません。</p>';
    if(o.cover){const url=URL.createObjectURL(o.cover);ckUrls.push(url);h+=`<img src="${url}" alt="ジャケット">`}
   }catch(x){h+=`<p class="hint">読み取れませんでした: ${E(x.message)}</p>`}
