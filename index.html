@@ -60,6 +60,7 @@ footer{background:var(--sf);border-top:1px solid var(--ln);padding:8px 16px calc
 .ib svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .ib button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
 .ib button:focus-visible{outline-color:var(--ink)}
+select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -69,9 +70,15 @@ footer{background:var(--sf);border-top:1px solid var(--ln);padding:8px 16px calc
 <section id="vlib">
 <details><summary>YouTubeからダウンロードするコマンド</summary>
 <input id="yurl" placeholder="YouTubeのURLを貼り付け" inputmode="url">
+<select id="ymode"><option value="c">最高音質で取得して、320kのm4aに変換</option><option value="d">m4aをそのまま取得(変換なし・速い)</option></select>
 <code id="cmd"></code>
 <button id="cp" class="s">コマンドをコピー</button>
 <p class="hint">a-Shellに貼り付けて実行すると、ファイルアプリの a-Shell フォルダに保存されます。保存後に「取り込み」で選びます。</p></details>
+<details><summary>opus・mp3をm4aに変換するコマンド</summary>
+<input id="cf" placeholder="ファイル名(例: 曲名.opus)空欄なら全部まとめて">
+<code id="ccmd"></code>
+<button id="ccp" class="s">コマンドをコピー</button>
+<p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「取り込み」で .m4a を選びます。</p></details>
 <ul id="list"></ul>
 <p id="empty" class="hint">曲がありません。「取り込み」からm4aを選んでください。</p>
 </section>
@@ -233,8 +240,13 @@ if('mediaSession' in navigator){const m=navigator.mediaSession;
  try{m.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch{}}
 
 /* ---------- ダウンロードコマンド ---------- */
-function cmd(){const u=$('yurl').value.trim();$('cmd').textContent=`yt-dlp -f "ba[ext=m4a]" -o "~/Documents/%(title)s.%(ext)s" "${u||'URL'}"`}
-$('yurl').oninput=cmd;cmd();
+function cmd(){const u=$('yurl').value.trim()||'URL',o='-o "~/Documents/%(title)s.%(ext)s"';
+ $('cmd').textContent=$('ymode').value==='c'?`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K ${o} "${u}"`:`yt-dlp -f "ba[ext=m4a]" ${o} "${u}"`}
+$('yurl').oninput=cmd;$('ymode').onchange=cmd;cmd();
+function ccmd(){const n=$('cf').value.trim();
+ $('ccmd').textContent=n?`cd ~/Documents && ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`:`cd ~/Documents && for f in *.opus *.mp3 *.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
+$('cf').oninput=ccmd;ccmd();
+$('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
 load();
