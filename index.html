@@ -78,8 +78,13 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 #selbtn{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln)}
 #selbtn.on{background:#850120;border-color:#850120}
 .pb{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px}
-.fb{width:64px;height:48px;min-height:0;padding:0;font-size:28px;line-height:1;background:#060608;color:#fff;border:1px solid var(--ln)}
-.fb.w{width:92px}
+.fb{position:relative;height:48px;min-height:0;padding:0 14px;font-size:16px;line-height:1;white-space:nowrap;background:#060608;color:#fff;border:1px solid var(--ln)}
+.fb[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#fff;color:#060608;font-size:12px;line-height:20px;text-align:center;font-weight:700}
+#fth{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
+#fth:empty{display:none}
+.th{display:flex;align-items:center;gap:8px;color:var(--sb)}
+.tb{width:128px;height:128px;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.tb video{max-width:128px;max-height:128px;pointer-events:none;transition:transform .25s}
 .fb.on{background:#850120;border-color:#850120}
 #cp,#ccp,#mcp,#fcp{display:block;margin:10px auto 0}
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -107,12 +112,13 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </section>
 <section class="tp" id="tp2" hidden><textarea id="murl" rows="2" aria-label="URL" style="margin:0 0 6px"></textarea><code id="mcmd"></code><button id="mcp" aria-label="コピー" style="width:72px;height:40px"></button></section><section class="tp" id="tp3" hidden>
 <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/*,.mp4,.MP4" multiple hidden></div>
-<div class="row" style="justify-content:center"><button class="fb" data-f="h" aria-label="左右反転">↔︎</button><button class="fb" data-f="r" aria-label="右90度">↪︎</button><button class="fb" data-f="l" aria-label="左90度">↩︎</button><button class="fb w" data-f="hl" aria-label="左右反転してから左90度">↔︎↩︎</button><button class="fb w" data-f="hr" aria-label="左右反転してから右90度">↔︎↪︎</button></div>
+<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="fb" data-f="h">左右反転</button><button class="fb" data-f="v">上下反転</button><button class="fb" data-f="r">右90度回転</button><button class="fb" data-f="l">左90度回転</button><button class="fb" data-f="r2">右180度回転</button><button class="fb" data-f="l2">左180度回転</button></div>
+<div id="fth"></div>
 <code id="fcmd"></code><button id="fcp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section><section class="tp" id="tp4" hidden></section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101742</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101759</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -362,17 +368,73 @@ function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
 $('murl').oninput=mcmd;mcmd();
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').textContent);toast('コピーしました');$('murl').value='';mcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 /* ---------- ○° 動画の向き(反転・回転)。再エンコードなし ---------- */
-const FL={h:'-display_hflip',r:'-display_rotation -90',l:'-display_rotation 90',hl:'-display_hflip -display_rotation -90',hr:'-display_hflip -display_rotation 90'};let fm='';
+const I2=[[1,0],[0,1]];
+const mul=(A,B)=>[[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];
+const same=(A,B)=>A.every((r,i)=>r.every((x,j)=>x===B[i][j]));
+const OPS={h:[[-1,0],[0,1]],v:[[1,0],[0,-1]],r:[[0,-1],[1,0]],l:[[0,1],[-1,0]],r2:[[-1,0],[0,-1]],l2:[[-1,0],[0,-1]]};
+const ROT=[I2,OPS.l,mul(OPS.l,OPS.l),mul(OPS.l,mul(OPS.l,OPS.l))];
+let seq=[];
+const netM=()=>seq.reduce((N,k)=>mul(OPS[k],N),I2);
+function flagsFor(M0){
+ const N=netM();
+ if(!M0){if(same(N,OPS.h))return '-display_hflip';if(same(N,OPS.v))return '-display_vflip'}
+ const M1=mul(N,M0||I2);
+ for(const f of[0,1])for(let k=0;k<4;k++){const c=f?mul(OPS.h,ROT[k]):ROT[k];if(same(c,M1))return `-display_rotation ${k===3?-90:k*90}`+(f?' -display_hflip':'')}
+ return '';
+}
+async function readM0(file){
+ try{let pos=0;
+  while(pos+8<=file.size){
+   const h=new DataView(await file.slice(pos,pos+16).arrayBuffer());
+   let sz=h.getUint32(0),hd=8;const ty=String.fromCharCode(h.getUint8(4),h.getUint8(5),h.getUint8(6),h.getUint8(7));
+   if(sz===1){sz=Number(h.getBigUint64(8));hd=16}else if(sz===0)sz=file.size-pos;
+   if(sz<8)return null;
+   if(ty==='moov')return moovM0(new Uint8Array(await file.slice(pos,pos+sz).arrayBuffer()));
+   pos+=sz}
+ }catch{}
+ return null}
+function moovM0(u){
+ const m=kids(u,0,u.length)[0];
+ for(const t of kids(u,m.s+m.h,m.e).filter(b=>b.t==='trak')){
+  const tk=kids(u,t.s+t.h,t.e),md=tk.find(b=>b.t==='mdia'),th=tk.find(b=>b.t==='tkhd');if(!md||!th)continue;
+  const hd=kids(u,md.s+md.h,md.e).find(b=>b.t==='hdlr');
+  if(!hd||String.fromCharCode(u[hd.s+16],u[hd.s+17],u[hd.s+18],u[hd.s+19])!=='vide')continue;
+  const o=th.s+(u[th.s+8]?60:48),dv=new DataView(u.buffer,u.byteOffset),g=x=>Math.round(dv.getInt32(o+x)/65536);
+  return [[g(0),g(12)],[g(4),g(16)]];
+ }
+ return null}
 const p2=n=>String(n).padStart(2,'0');
 const stamp=()=>{const d=new Date();return String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())};
-function fcmd(){
- if(!fm){$('fcmd').textContent='';return}
- const ns=$('fvf').value.split('\n').map(x=>x.trim()).filter(Boolean),L=ns.length?ns:['input.mp4'],t=stamp(),o=FL[fm];
- $('fcmd').textContent=L.length===1?`ffmpeg ${o} -i "${L[0]}" -c copy "${t}.mp4"`:'ffmpeg '+L.map(n=>`${o} -i "${n}"`).join(' ')+' '+L.map((n,i)=>`-map ${i} -c copy "${t}-${i+1}.mp4"`).join(' ');
+const FILES=new Map(),base=n=>n.split('/').pop();
+function mkTile(f){
+ const url=URL.createObjectURL(f),el=document.createElement('div');el.className='th';
+ const V=()=>`<div class="tb"><video muted playsinline preload="metadata" src="${url}#t=0.1"></video></div>`;
+ el.innerHTML=V()+'<span>→</span>'+V();
+ const vs=[...el.querySelectorAll('video')];
+ vs.forEach(v=>v.addEventListener('loadedmetadata',()=>{try{v.currentTime=Math.min(0.1,(v.duration||1)/2)}catch{}}));
+ const t={file:f,url,el,M0:null,res:vs[1]};
+ readM0(f).then(m=>{t.M0=m;fcmd()});
+ $('fth').appendChild(el);return t}
+function dispose(t){URL.revokeObjectURL(t.url);t.el.remove()}
+function thumbs(ns){
+ if(!ns.length){for(const t of FILES.values())dispose(t);FILES.clear();return}
+ const want=new Set(ns.map(base)),N=netM();
+ for(const [k,t] of FILES){t.el.hidden=!want.has(k);t.res.style.transform=`matrix(${N[0][0]},${N[1][0]},${N[0][1]},${N[1][1]},0,0)`}
 }
-document.querySelectorAll('.fb').forEach(b=>b.onclick=()=>{fm=fm===b.dataset.f?'':b.dataset.f;document.querySelectorAll('.fb').forEach(x=>x.classList.toggle('on',x.dataset.f===fm));fcmd()});
+function fcmd(){
+ const ns=$('fvf').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ thumbs(ns);
+ if(!seq.length){$('fcmd').textContent='';return}
+ const L=ns.length?ns:['input.mp4'],t=stamp(),fl=L.map(n=>{const f=FILES.get(base(n));return flagsFor(f?f.M0:null)}),pre=i=>fl[i]?fl[i]+' ':'';
+ $('fcmd').textContent=L.length===1?`ffmpeg ${pre(0)}-i "${L[0]}" -c copy "${t}.mp4"`:'ffmpeg '+L.map((n,i)=>`${pre(i)}-i "${n}"`).join(' ')+' '+L.map((n,i)=>`-map ${i} -c copy "${t}-${i+1}.mp4"`).join(' ');
+}
+const FB=[...document.querySelectorAll('.fb')];
+function fbUI(){FB.forEach(b=>{const i=seq.indexOf(b.dataset.f);b.classList.toggle('on',i>=0);if(i>=0)b.dataset.n=i+1;else delete b.dataset.n})}
+FB.forEach(b=>b.onclick=()=>{const k=b.dataset.f,i=seq.indexOf(k);if(i>=0)seq.splice(i,1);else seq.push(k);fbUI();fcmd()});
 $('fvf').oninput=fcmd;
-$('fvp').onchange=e=>{const cur=$('fvf').value.split('\n').map(x=>x.trim()).filter(Boolean);for(const f of e.target.files)if(!cur.includes(f.name))cur.push(f.name);$('fvf').value=cur.join('\n');e.target.value='';fcmd()};
+$('fvp').onchange=e=>{const cur=$('fvf').value.split('\n').map(x=>x.trim()).filter(Boolean);
+ for(const f of e.target.files){const old=FILES.get(f.name);if(old)dispose(old);FILES.set(f.name,mkTile(f));if(!cur.includes(f.name))cur.push(f.name)}
+ $('fvf').value=cur.join('\n');e.target.value='';fcmd()};
 $('fcp').onclick=async()=>{fcmd();if(!$('fcmd').textContent)return toast('向きを選んでください');try{await navigator.clipboard.writeText($('fcmd').textContent);toast('コピーしました');$('fvf').value='';fcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 load();
 </script>
