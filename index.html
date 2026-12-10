@@ -69,11 +69,12 @@ select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px s
 .ck .no{color:var(--sb)}
 .ck img{width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
 textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0;resize:vertical}
+.hb{background:transparent;border:0;padding:0 6px;min-height:44px;font-size:24px;line-height:1;color:inherit;border-radius:8px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>🍓🫐</h1><label class="btn" for="pick" aria-label="取り込み" style="font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
+<header><h1><button class="hb" id="home" aria-label="ホーム">🍓🫐</button></h1><label class="btn" for="pick" aria-label="取り込み" style="font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
 <main>
 <section id="vlib">
 <details><summary>m4a DL</summary>
@@ -82,7 +83,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <button id="cp" class="s">コピー</button>
 </details>
 <details><summary>m4a Convert</summary>
-<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label class="btn" for="cfp" aria-label="ファイルを追加" style="font-size:26px;line-height:24px;padding:8px 18px;text-align:center">+</label><label class="btn" for="cfd" aria-label="フォルダを追加" style="font-size:20px;line-height:24px;padding:8px 18px;text-align:center">📁</label></div><input id="cfp" type="file" accept="audio/*,.opus,.webm,.ogg,.mp3,.wav,.flac" multiple hidden><input id="cfd" type="file" webkitdirectory multiple hidden></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn" for="cfd" aria-label="フォルダを追加" style="font-size:26px;line-height:24px;padding:8px 18px;margin-top:6px">+</label><input id="cfd" type="file" webkitdirectory multiple hidden></div>
 <code id="ccmd"></code>
 <button id="ccp" class="s">コピー</button>
 <p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
@@ -91,7 +92,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <div id="cres"></div>
 </details>
 <ul id="list"></ul>
-<p class="hint" id="ver" style="text-align:center;margin-top:24px">ver 261210-0441</p>
+<p class="hint" id="ver" style="text-align:center;margin-top:24px">ver 261210-1358 JST</p>
 </section>
 <section id="vedit" hidden>
 <div id="form"></div>
@@ -104,6 +105,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <div id="toast" role="status"></div>
 <footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div></footer>
 <section id="vpl" hidden>
+<div style="padding:4px 6px 0"><button class="hb" id="vhome" aria-label="ホームへ">🍓🫐</button></div>
 <div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
 <div id="art"><img id="vart" alt="" hidden></div>
 <input type="range" id="vsk" value="0" min="0" max="1" step="any" aria-label="再生位置">
@@ -263,7 +265,6 @@ function addNames(fs,dir){const cur=$('cf').value.split('\n').map(x=>x.trim()).f
  if(dir)for(const f of fs)if(/\.m4a$/i.test(f.name)&&f.size>0)done.add(B(P(f)));
  for(const f of fs){const p=P(f);if(dir&&!AUD.test(p))continue;if(dir&&done.has(B(p))){skip++;continue}if(!cur.includes(p))cur.push(p)}
  $('cf').value=cur.join('\n');ccmd();if(skip)toast(skip+'曲は変換済みのため除きました')}
-$('cfp').onchange=e=>{addNames(e.target.files,0);e.target.value=''};
 $('cfd').onchange=e=>{addNames(e.target.files,1);e.target.value=''};
 $('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
@@ -305,6 +306,9 @@ $('ck').onchange=async e=>{
  e.target.value='';
 };
 
+/* ---------- 🍓🫐: どの画面からでもホームへ。ホームでは公式ページを新しいタブで開く ---------- */
+const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else window.open('https://github.com/68berry/music','_blank','noopener')};
+$('home').onclick=goHome;$('vhome').onclick=()=>openPl(false);
 load();
 </script>
 </body>
