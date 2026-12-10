@@ -79,6 +79,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 #selbtn.on{background:#850120;border-color:#850120}
 .pb{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .fb{width:64px;height:48px;min-height:0;padding:0;font-size:28px;line-height:1;background:#060608;color:#fff;border:1px solid var(--ln)}
+.fb.w{width:92px}
 .fb.on{background:#850120;border-color:#850120}
 #cp,#ccp,#mcp,#fcp{display:block;margin:10px auto 0}
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -91,7 +92,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </head>
 <body>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="ホーム">🍓🫐</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -105,13 +106,13 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <button id="ccp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp2" hidden><textarea id="murl" rows="2" aria-label="URL" style="margin:0 0 6px"></textarea><code id="mcmd"></code><button id="mcp" aria-label="コピー" style="width:72px;height:40px"></button></section><section class="tp" id="tp3" hidden>
-<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/mp4,.mp4" multiple hidden></div>
-<div class="row" style="justify-content:center"><button class="fb" data-f="h" aria-label="左右反転">↔︎</button><button class="fb" data-f="r" aria-label="右90度">↪︎</button><button class="fb" data-f="l" aria-label="左90度">↩︎</button></div>
+<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/*,.mp4,.MP4" multiple hidden></div>
+<div class="row" style="justify-content:center"><button class="fb" data-f="h" aria-label="左右反転">↔︎</button><button class="fb" data-f="r" aria-label="右90度">↪︎</button><button class="fb" data-f="l" aria-label="左90度">↩︎</button><button class="fb w" data-f="hl" aria-label="左右反転してから左90度">↔︎↩︎</button><button class="fb w" data-f="hr" aria-label="左右反転してから右90度">↔︎↪︎</button></div>
 <code id="fcmd"></code><button id="fcp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section><section class="tp" id="tp4" hidden></section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101726</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101742</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -361,7 +362,7 @@ function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
 $('murl').oninput=mcmd;mcmd();
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').textContent);toast('コピーしました');$('murl').value='';mcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 /* ---------- ○° 動画の向き(反転・回転)。再エンコードなし ---------- */
-const FL={h:'-display_hflip',r:'-display_rotation -90',l:'-display_rotation 90'};let fm='';
+const FL={h:'-display_hflip',r:'-display_rotation -90',l:'-display_rotation 90',hl:'-display_hflip -display_rotation -90',hr:'-display_hflip -display_rotation 90'};let fm='';
 const p2=n=>String(n).padStart(2,'0');
 const stamp=()=>{const d=new Date();return String(d.getFullYear()).slice(2)+p2(d.getMonth()+1)+p2(d.getDate())+'-'+p2(d.getHours())+p2(d.getMinutes())+p2(d.getSeconds())};
 function fcmd(){
