@@ -73,6 +73,8 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 #tabs button.on{background:var(--ac);color:#fff}
 .tp{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:14px}
 .tp:empty{display:none}
+#selbtn{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln)}
+#selbtn.on{background:#850120;border-color:#850120}
 #selbar{justify-content:center}
 #selcnt{text-align:center}
 #selbar{gap:6px}
@@ -82,23 +84,23 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </head>
 <body>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="ホーム">🍓🫐</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">◻︎°</button><button role="tab" data-t="4" aria-selected="false">URL</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" class="s" aria-label="選択" style="color:#850120;font-size:22px;line-height:24px;padding:8px 10px">◻︎</button><label class="btn" for="pick" aria-label="取り込み" style="font-size:24px;line-height:24px;padding:8px 13px">+</label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">◻︎°</button><button role="tab" data-t="4" aria-selected="false">URL</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn" for="pick" aria-label="取り込み" style="font-size:24px;line-height:24px;padding:8px 13px">+</label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
 <input id="yurl" inputmode="url">
 <code id="cmd"></code>
-<button id="cp" class="s">コピー</button>
+<button id="cp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp1" hidden>
 <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn" for="cfd" aria-label="フォルダを追加" style="font-size:26px;line-height:24px;padding:8px 18px;margin-top:6px">+</label><input id="cfd" type="file" webkitdirectory multiple hidden></div>
 <code id="ccmd"></code>
-<button id="ccp" class="s">コピー</button>
-<p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></section>
-<section class="tp" id="tp2" hidden></section><section class="tp" id="tp3" hidden></section><section class="tp" id="tp4" hidden></section>
+<button id="ccp" aria-label="コピー" style="width:72px;height:40px"></button>
+</section>
+<section class="tp" id="tp2" hidden><textarea id="murl" rows="2" aria-label="URL" style="margin:0 0 6px"></textarea><code id="mcmd"></code><button id="mcp" aria-label="コピー" style="width:72px;height:40px"></button></section><section class="tp" id="tp3" hidden></section><section class="tp" id="tp4" hidden></section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" style="text-align:center;margin-top:24px">ver 261210-1500 JST</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101553</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -171,7 +173,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clear
 async function load(){lib=await tx('readonly',s=>s.getAll());renderList()}
 function renderList(){
  $('list').innerHTML=lib.map((r,i)=>`<li data-i="${i}" class="${i===pi?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${selMode?'':`<button data-e="${i}">編集</button>`}</li>`).join('');
- selUI();
+ selUI();verUI();
 }
 $('list').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);const li=e.target.closest('li');if(!li)return;if(selMode){const r=lib[+li.dataset.i];sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}play(+li.dataset.i,true)};
 
@@ -183,7 +185,10 @@ function chips(){
 $('form').onclick=e=>{const b=e.target.closest('.chips button');if(b)$('f_'+b.dataset.k).value=b.dataset.v};
 function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;if(edit)scrollTo(0,0)}
 const TP=['tp0','tp1','tp2','tp3','tp4'];let tabi=-1;
-function tabUI(){TP.forEach((id,i)=>$(id).hidden=i!==tabi);document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===tabi);b.setAttribute('aria-selected',i===tabi)})}
+function verUI(){let seen=0;try{seen=+localStorage.getItem('seen')||0}catch{}
+ if(lib.length&&!seen){seen=1;try{localStorage.setItem('seen','1')}catch{}}
+ $('ver').hidden=!(/[?&]v=/.test(location.search)||(!seen&&!lib.length&&tabi<0&&!selMode))}
+function tabUI(){verUI();TP.forEach((id,i)=>$(id).hidden=i!==tabi);document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===tabi);b.setAttribute('aria-selected',i===tabi)})}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;tabi=tabi===i?-1:i;if(!$('vedit').hidden)show(false);tabUI()};
 function openEdit(i){bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
 
@@ -234,7 +239,7 @@ $('auto').onchange=()=>{try{localStorage.setItem('auto',$('auto').checked?1:0)}c
 /* ---------- 選択・一括編集 ---------- */
 let selMode=0,bulk=0;const sel=new Set();
 const selRecs=()=>lib.filter(r=>sel.has(r.id));
-function selUI(){$('selbar').hidden=!selMode;$('selbtn').textContent=selMode?'◼︎':'◻︎';$('sdel').disabled=!sel.size;$('sdelall').disabled=!lib.length;$('selcnt').textContent=sel.size+'曲を選択';$('sedit').disabled=!sel.size;$('sexp').disabled=!sel.size}
+function selUI(){$('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);$('sdel').disabled=!sel.size;$('sdelall').disabled=!lib.length;$('selcnt').textContent=sel.size+'曲を選択';$('sedit').disabled=!sel.size;$('sexp').disabled=!sel.size}
 $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{if(sel.size===lib.length)sel.clear();else lib.forEach(r=>sel.add(r.id));renderList()};
 $('sedit').onclick=()=>openBulk();
@@ -328,6 +333,10 @@ function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find
 /* ---------- 🍓🫐: どの画面からでもホームへ。ホームでは公式ページを新しいタブで開く ---------- */
 const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else window.open('https://github.com/68berry/music','_blank','noopener')};
 $('home').onclick=goHome;$('vhome').onclick=()=>openPl(false);
+function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
+ $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
+$('murl').oninput=mcmd;mcmd();
+$('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 load();
 </script>
 </body>
