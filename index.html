@@ -254,7 +254,7 @@ function cmd(){const u=$('yurl').value.trim()||'URL';
  $('cmd').textContent=`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail -o "%(title)s.%(ext)s" "${u}"`}
 $('yurl').oninput=cmd;cmd();
 function ccmd(){const ns=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
- $('ccmd').textContent=ns.length?ns.map(n=>`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`).join('; '):`for f in *.opus *.mp3 *.webm */*.opus */*.mp3 */*.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a"; done`}
+ $('ccmd').textContent=ns.length?ns.map(n=>`ffmpeg -n -i "${n}" -vn -c:a aac -b:a 320k "${n.replace(/\.[^.]*$/,'')}.m4a"`).join(' ; '):`for f in *.opus *.mp3 *.webm */*.opus */*.mp3 */*.webm; do ffmpeg -n -i "$f" -vn -c:a aac -b:a 320k "\${f%.*}.m4a" ; done`}
 $('cf').oninput=ccmd;ccmd();
 const AUD=/\.(opus|mp3|webm|ogg|wav|flac|aac)$/i;
 function addNames(fs,dir){const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean);
