@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="🍓🫐">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>🍓🫐</title>
+<style>
+:root{--bg:#000;--sf:#1c1c1e;--ln:#3a3a3c;--tx:#fff;--sb:#98989d;--ac:#850120;--hi:#ff6b85;--cr:#850120;--ink:#060608;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px}
+h1{font-size:20px;margin:0;font-weight:400}
+.btn,button{font:inherit;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:8px 14px;min-height:40px}
+button.s{background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+main{flex:1;overflow:auto;padding:0 16px 24px}
+details{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:14px}
+summary{color:var(--sb)}
+input[type=text],input:not([type]){width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0}
+code{display:block;word-break:break-all;font-size:12px;color:var(--hi);margin:6px 0}
+.hint{color:var(--sb);font-size:12px;margin:6px 0 0}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--ln)}
+li.on b{color:var(--hi)}
+li .t{flex:1;min-width:0}
+li b,li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+li span{color:var(--sb);font-size:13px}
+li i{width:8px;height:8px;border-radius:50%;background:var(--hi)}
+li button{background:transparent;color:var(--sb);border:1px solid var(--ln);min-height:34px;padding:4px 10px}
+label.f{display:block;color:var(--sb);font-size:13px;margin-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0}
+.chips button{white-space:nowrap;background:var(--sf);color:var(--tx);border:1px solid var(--ln);min-height:32px;padding:2px 10px;font-size:13px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.res{display:flex;gap:10px;width:100%;text-align:left;background:var(--sf);color:var(--tx);border:1px solid var(--ln);margin-top:6px;padding:6px}
+.res img{width:48px;height:48px;border-radius:6px}
+.res small{display:block;color:var(--sb)}
+footer{background:var(--sf);border-top:1px solid var(--ln);padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+.pl{display:flex;align-items:center;gap:10px}
+.pl img{width:44px;height:44px;border-radius:6px;background:var(--bg);object-fit:cover}
+.pl .t{flex:1;min-width:0}
+.pl b,.pl span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.pl span{color:var(--sb);font-size:13px}
+.pl button{padding:0;width:44px;background:transparent;color:var(--tx)}
+.pl svg{width:24px;height:24px;fill:currentColor}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:#fff;color:#000;padding:10px 14px;border-radius:10px;display:none;z-index:9}
+#vpl{position:fixed;inset:0;z-index:5;background:var(--cr);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#vpl .tx{padding:14px 10px 8px;font-size:26px;line-height:1.25;font-weight:400}
+#vpl .tx div{overflow-wrap:anywhere}
+#art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#art img{width:100%;max-height:100%;object-fit:contain}
+#vsk{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;padding:0 14px;background:transparent}
+#vsk::-webkit-slider-runnable-track{background:transparent;height:48px}
+#vsk::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:8px;border-radius:50%;border:3px solid var(--ink);background:transparent}
+.ib{display:flex;justify-content:space-around;padding:2px 4px 10px}
+.ib button{background:transparent;color:var(--ink);padding:0;width:48px;min-height:0;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:8px}
+.ib svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ib button.on::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.ib button:focus-visible{outline-color:var(--ink)}
+select{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0}
+.ck{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin-top:10px}
+.ck b{font-weight:400;overflow-wrap:anywhere}
+.ck dl{display:grid;grid-template-columns:8em 1fr;gap:4px 8px;margin:8px 0 0}
+.ck dt{color:var(--sb);font-size:13px}
+.ck dd{margin:0;overflow-wrap:anywhere}
+.ck .no{color:var(--sb)}
+.ck img{width:120px;height:120px;object-fit:cover;border-radius:8px;margin-top:8px;display:block}
+textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:10px;margin:6px 0;resize:vertical}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>🍓🫐</h1><label class="btn" for="pick" aria-label="取り込み" style="font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden></header>
+<main>
+<section id="vlib">
+<details><summary>m4a DL</summary>
+<input id="yurl" inputmode="url">
+<code id="cmd"></code>
+<button id="cp" class="s">コピー</button>
+</details>
+<details><summary>m4a Convert</summary>
+<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px"><label class="btn" for="cfp" aria-label="ファイルを追加" style="font-size:26px;line-height:24px;padding:8px 18px;text-align:center">+</label><label class="btn" for="cfd" aria-label="フォルダを追加" style="font-size:20px;line-height:24px;padding:8px 18px;text-align:center">📁</label></div><input id="cfp" type="file" accept="audio/*,.opus,.webm,.ogg,.mp3,.wav,.flac" multiple hidden><input id="cfd" type="file" webkitdirectory multiple hidden></div>
+<code id="ccmd"></code>
+<button id="ccp" class="s">コピー</button>
+<p class="hint">a-Shellの Documents にある .opus / .mp3 / .webm を、AAC 320kbpsのm4aに変換します。元のファイルは残ります。変換後に「+」で .m4a を選びます。</p></details>
+<details><summary>m4a Tag</summary>
+<label class="btn" for="ck" aria-label="m4aを選ぶ" style="display:inline-block;margin:6px 0;font-size:26px;line-height:24px;padding:8px 18px">+</label><input id="ck" type="file" accept="audio/mp4,audio/x-m4a,.m4a" multiple hidden>
+<div id="cres"></div>
+</details>
+<ul id="list"></ul>
+<p class="hint" id="ver" style="text-align:center;margin-top:24px">ver 261210-0441</p>
+</section>
+<section id="vedit" hidden>
+<div id="form"></div>
+<div class="row"><button id="srch" class="s">曲名からリリース日・ジャケットを検索</button></div>
+<div id="res"></div>
+<label class="f"><input type="checkbox" id="auto" checked> 保存時にファイルへ書き出す(共有シート)</label>
+<div class="row"><button id="save">タグを書き込んで保存</button><button id="exp" class="s">m4aを書き出し</button><button id="back" class="s">戻る</button><button id="del" class="s">削除</button></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div></footer>
+<section id="vpl" hidden>
+<div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
+<div id="art"><img id="vart" alt="" hidden></div>
+<input type="range" id="vsk" value="0" min="0" max="1" step="any" aria-label="再生位置">
+<div class="ib">
+<button id="vt" aria-label="再生・一時停止"><svg id="vic" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></svg></button>
+<button id="vb" aria-label="前の曲"><svg viewBox="0 0 24 24"><path d="M19 5v14L8 12zM5 5v14"/></svg></button>
+<button id="vn" aria-label="次の曲"><svg viewBox="0 0 24 24"><path d="M5 5v14l11-7zM19 5v14"/></svg></button>
+<button id="vs" aria-label="シャッフル"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h3M3 17h4l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
+<button id="vr" aria-label="リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
+<button id="v1r" aria-label="1曲リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6M11 10.5l1.5-1V15"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
+<button id="vm" aria-label="メニュー(一覧へ)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+</div></section>
+<audio id="au" playsinline></audio>
+<script>
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nd=d=>String(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*/,'$1$2$3');
+const F=[['title','曲名'],['artist','アーティスト'],['album','アルバム'],['albumartist','アルバムアーティスト'],['date','リリース日(例 20001231)']];
+const CH=['artist','album','albumartist'];
+
+/* ---------- 保存(IndexedDB) ---------- */
+const dbp=new Promise((ok,ng)=>{const q=indexedDB.open('m4a',1);q.onupgradeneeded=()=>q.result.createObjectStore('t',{keyPath:'id',autoIncrement:true});q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)});
+const tx=async(m,f)=>{const d=await dbp;return new Promise((ok,ng)=>{const t=d.transaction('t',m);const r=f(t.objectStore('t'));t.oncomplete=()=>ok(r.result);t.onerror=()=>ng(t.error)})};
+
+/* ---------- m4aタグの読み書き ---------- */
+const enc=new TextEncoder();
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((s,x)=>s+x.length,0));let p=0;for(const x of a){o.set(x,p);p+=x.length}return o};
+const u32=n=>new Uint8Array([n>>>24&255,n>>>16&255,n>>>8&255,n&255]);
+const tp=s=>new Uint8Array([...s].map(c=>c.charCodeAt(0)));
+const bx=(t,...p)=>{const b=cat(...p);return cat(u32(b.length+8),tp(t),b)};
+const item=(k,flag,bytes)=>bx(k,bx('data',u32(flag),u32(0),bytes));
+const rd=(u,o)=>u[o]*16777216+(u[o+1]<<16|u[o+2]<<8|u[o+3]);
+function kids(u,s,e){const r=[];while(s+8<=e){let z=rd(u,s),h=8;const t=String.fromCharCode(u[s+4],u[s+5],u[s+6],u[s+7]);if(z===1){z=rd(u,s+8)*4294967296+rd(u,s+12);h=16}else if(z===0)z=e-s;if(z<h)break;r.push({t,s,e:s+z,h});s+=z}return r}
+const KEYS={'©nam':'title','©ART':'artist','©alb':'album','aART':'albumartist','©day':'date','©gen':'genre'};
+function readTags(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find(b=>b.t==='moov'),ud=kids(u,m.s+m.h,m.e).find(b=>b.t==='udta'),me=kids(u,ud.s+ud.h,ud.e).find(b=>b.t==='meta'),il=kids(u,me.s+me.h+4,me.e).find(b=>b.t==='ilst'),r={};for(const it of kids(u,il.s+il.h,il.e)){const k=KEYS[it.t];if(!k)continue;const d=kids(u,it.s+it.h,it.e)[0];r[k]=new TextDecoder().decode(u.slice(d.s+16,d.e))}return r}catch{return{}}}
+function patch(nm,s,e,d){const dv=new DataView(nm.buffer);for(const b of kids(nm,s,e)){if(['trak','mdia','minf','stbl'].includes(b.t))patch(nm,b.s+b.h,b.e,d);else if(b.t==='stco'){const n=dv.getUint32(b.s+12);for(let i=0;i<n;i++){const o=b.s+16+i*4;dv.setUint32(o,dv.getUint32(o)+d)}}else if(b.t==='co64'){const n=dv.getUint32(b.s+12);for(let i=0;i<n;i++){const o=b.s+16+i*8;dv.setBigUint64(o,dv.getBigUint64(o)+BigInt(d))}}}}
+function writeTags(buf,t,art){
+ const u=new Uint8Array(buf),top=kids(u,0,u.length),moov=top.find(b=>b.t==='moov');
+ if(!moov)throw new Error('moovが見つかりません');
+ if(top.some(b=>b.t==='moof'))throw new Error('分割(fragmented)形式のm4aです');
+ const mk=kids(u,moov.s+moov.h,moov.e),ud=mk.find(b=>b.t==='udta');
+ const keep=ud?kids(u,ud.s+ud.h,ud.e).filter(b=>b.t!=='meta').map(b=>u.slice(b.s,b.e)):[];
+ const L=Object.entries(KEYS).filter(([,k])=>t[k]).map(([id,k])=>item(id,1,enc.encode(t[k])));
+ if(art)L.push(item('covr',art.flag,art.bytes));
+ const meta=bx('meta',u32(0),bx('hdlr',u32(0),u32(0),tp('mdir'),tp('appl'),new Uint8Array(9)),bx('ilst',...L));
+ const nm=bx('moov',...mk.filter(b=>b.t!=='udta').map(b=>u.slice(b.s,b.e)),bx('udta',...keep,meta));
+ const delta=nm.length-(moov.e-moov.s),md=top.find(b=>b.t==='mdat');
+ if(md&&moov.s<md.s&&delta)patch(nm,8,nm.length,delta);
+ return new Blob([u.slice(0,moov.s),nm,u.slice(moov.e)],{type:'audio/mp4'});
+}
+
+/* ---------- 画面 ---------- */
+let lib=[],pi=-1,ed=null,pend=null,curUrl='',artUrl='';
+const au=$('au');
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3500)};
+async function load(){lib=await tx('readonly',s=>s.getAll());renderList()}
+function renderList(){
+ $('list').innerHTML=lib.map((r,i)=>`<li data-i="${i}" class="${i===pi?'on':''}"><div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}<button data-e="${i}">編集</button></li>`).join('');
+}
+$('list').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);const li=e.target.closest('li');if(li)play(+li.dataset.i,true)};
+
+$('form').innerHTML=F.map(([k,n])=>`<label class="f" for="f_${k}">${n}</label><input id="f_${k}" autocomplete="off" autocapitalize="off">${CH.includes(k)?`<div class="chips" data-k="${k}"></div>`:''}`).join('');
+function chips(){
+ for(const k of CH){const seen=[];for(const r of [...lib].reverse()){const v=r[k];if(v&&!seen.includes(v))seen.push(v)}
+  document.querySelector(`.chips[data-k=${k}]`).innerHTML=seen.slice(0,10).map(v=>`<button class="s" data-k="${k}" data-v="${E(v)}">${E(v)}</button>`).join('')}
+}
+$('form').onclick=e=>{const b=e.target.closest('.chips button');if(b)$('f_'+b.dataset.k).value=b.dataset.v};
+function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;if(edit)scrollTo(0,0)}
+function openEdit(i){ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
+$('back').onclick=()=>show(false);
+
+/* ---------- 取り込み ---------- */
+$('pick').onchange=async e=>{
+ const fs=[...e.target.files];let last=-1;
+ for(const f of fs){const buf=await f.arrayBuffer(),t=readTags(buf);
+  const rec={title:t.title||f.name.replace(/\.[^.]+$/,''),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
+  rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id}
+ e.target.value='';await load();
+ if(fs.length===1){openEdit(lib.findIndex(r=>r.id===last))}else if(fs.length)toast(fs.length+'曲を取り込みました。●の曲を編集してください');
+};
+
+/* ---------- iTunes検索(リリース日・ジャケット) ---------- */
+const jsonp=url=>new Promise((ok,ng)=>{const cb='cb'+Date.now(),s=document.createElement('script');window[cb]=d=>{ok(d);s.remove();delete window[cb]};s.onerror=()=>{s.remove();ng()};s.src=url+'&callback='+cb;document.head.append(s)});
+let hits=[];
+$('srch').onclick=async()=>{
+ const q=($('f_title').value+' '+$('f_artist').value).trim();if(!q)return toast('曲名を入力してください');
+ $('res').innerHTML='<p class="hint">検索中…</p>';
+ try{const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&country=JP&limit=8&term='+encodeURIComponent(q));hits=d.results||[];
+  $('res').innerHTML=hits.length?hits.map((h,i)=>`<button class="res" data-i="${i}"><img src="${E(h.artworkUrl100)}" alt=""><span><b>${E(h.trackName)}</b><small>${E(h.artistName)} / ${E(h.collectionName)}</small><small>${E((h.releaseDate||'').slice(0,10))}</small></span></button>`).join(''):'<p class="hint">見つかりませんでした。曲名やアーティスト名を変えてみてください。</p>'}
+ catch{$('res').innerHTML='<p class="hint">検索に失敗しました。通信状況を確認してください。</p>'}
+};
+$('res').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const h=hits[+b.dataset.i];
+ $('f_title').value=h.trackName;$('f_artist').value=h.artistName;$('f_album').value=h.collectionName||'';
+ if(!$('f_albumartist').value)$('f_albumartist').value=h.artistName;
+ $('f_date').value=nd((h.releaseDate||'').slice(0,10));
+ pend=(h.artworkUrl100||'').replace('100x100bb','600x600bb');toast('候補を反映しました')};
+
+/* ---------- 保存・書き出し・削除 ---------- */
+$('save').onclick=async()=>{
+ const r=ed,t={};F.forEach(([k])=>t[k]=$('f_'+k).value.trim());t.date=nd(t.date);Object.assign(r,t);
+ let note='';
+ if(pend){try{r.art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
+ let art=null;if(r.art)art={bytes:new Uint8Array(await r.art.arrayBuffer()),flag:r.art.type==='image/png'?14:13};
+ try{r.blob=writeTags(await r.blob.arrayBuffer(),t,art);note='m4aにタグを書き込みました'+note}
+ catch(x){note='ファイルへの書き込みに失敗: '+x.message+'。アプリ内には保存しました'}
+ r.done=1;await tx('readwrite',s=>s.put(r));await load();show(false);toast(note);if($('auto').checked)await exportFile(r);
+};
+async function exportFile(r){const f=new File([r.blob],`${r.artist?r.artist+' - ':''}${r.title}.m4a`.replace(/[\/:*?"<>|]/g,'_'),{type:'audio/mp4'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')toast('共有できませんでした。「m4aを書き出し」を押してください')}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
+$('exp').onclick=()=>exportFile(ed);
+try{$('auto').checked=localStorage.getItem('auto')!=='0'}catch{}
+$('auto').onchange=()=>{try{localStorage.setItem('auto',$('auto').checked?1:0)}catch{}};
+$('del').onclick=async()=>{if(!confirm('「'+ed.title+'」を削除しますか?'))return;await tx('readwrite',s=>s.delete(ed.id));if(lib[pi]&&lib[pi].id===ed.id){au.pause();pi=-1;openPl(false)}await load();show(false)};
+
+/* ---------- 再生(ロック画面対応) ---------- */
+const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',pause:'<path d="M7 5v14M17 5v14"/>'};
+let sh=0,rp=0,r1=0;
+const openPl=v=>{$('vpl').hidden=!v};
+function play(i,open){
+ const r=lib[i];if(!r)return;pi=i;
+ if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(()=>{});
+ if(artUrl)URL.revokeObjectURL(artUrl);artUrl=r.art?URL.createObjectURL(r.art):'';
+ $('pt').textContent=r.title;$('pr').textContent=r.artist||'';
+ $('v1').textContent=r.title;$('v2').textContent=r.artist||'';$('v3').textContent=r.album||'';
+ for(const id of['pa','vart']){$(id).src=artUrl;$(id).hidden=!artUrl}
+ if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:r.title,artist:r.artist||'',album:r.album||'',artwork:artUrl?[{src:artUrl,sizes:'600x600',type:r.art.type||'image/jpeg'}]:[]});
+ renderList();if(open)openPl(true);
+}
+const rnd=()=>{let n;do n=Math.random()*lib.length|0;while(n===pi&&lib.length>1);return n};
+const step=d=>{if(lib.length)play(d>0&&sh?rnd():(pi+d+lib.length)%lib.length)};
+const tg=(id,f)=>{$(id).onclick=()=>$(id).classList.toggle('on',f())};
+tg('vs',()=>sh=!sh);tg('vr',()=>rp=!rp);tg('v1r',()=>au.loop=r1=!r1);
+$('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
+const pp=()=>{if(pi<0)return lib.length&&play(0);au.paused?au.play():au.pause()};
+$('bt').onclick=pp;$('vt').onclick=pp;
+$('mini').onclick=$('pa').onclick=()=>{if(pi>=0)openPl(true)};
+au.onended=()=>{if(sh&&lib.length>1)play(rnd());else if(pi<lib.length-1)play(pi+1);else if(rp)play(0)};
+au.onplay=au.onpause=()=>{$('ic').innerHTML=au.paused?'<path d="M7 4v16l13-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
+au.ontimeupdate=()=>{if(au.duration)$('vsk').value=au.currentTime/au.duration};
+$('vsk').oninput=e=>{if(au.duration)au.currentTime=e.target.value*au.duration};
+if('mediaSession' in navigator){const m=navigator.mediaSession;
+ m.setActionHandler('play',()=>au.play());m.setActionHandler('pause',()=>au.pause());
+ m.setActionHandler('previoustrack',()=>step(-1));m.setActionHandler('nexttrack',()=>step(1));
+ try{m.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch{}}
+
+/* ---------- ダウンロードコマンド ---------- */
+function cmd(){const u=$('yurl').value.trim()||'URL';
+ $('cmd').textContent=`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail -o "%(title)s.%(ext)s" "${u}"`}
+$('yurl').oninput=cmd;cmd();
+function ccmd(){const ns=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean),B=p=>p.replace(/\.[^.]*$/,'');
+ $('ccmd').textContent=ns.length?'ffmpeg -y -nostdin '+ns.map(n=>`-i "${n}"`).join(' ')+' '+ns.map((n,i)=>`-map ${i}:a -map_metadata ${i} -c:a aac -b:a 320k "${B(n)}.m4a"`).join(' '):''}
+$('cf').oninput=ccmd;ccmd();
+const AUD=/\.(opus|mp3|webm|ogg|wav|flac|aac)$/i;
+function addNames(fs,dir){const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean),done=new Set();let skip=0;
+ const P=f=>dir?(f.webkitRelativePath||f.name):f.name,B=p=>p.replace(/\.[^.]*$/,'');
+ if(dir)for(const f of fs)if(/\.m4a$/i.test(f.name)&&f.size>0)done.add(B(P(f)));
+ for(const f of fs){const p=P(f);if(dir&&!AUD.test(p))continue;if(dir&&done.has(B(p))){skip++;continue}if(!cur.includes(p))cur.push(p)}
+ $('cf').value=cur.join('\n');ccmd();if(skip)toast(skip+'曲は変換済みのため除きました')}
+$('cfp').onchange=e=>{addNames(e.target.files,0);e.target.value=''};
+$('cfd').onchange=e=>{addNames(e.target.files,1);e.target.value=''};
+$('ccp').onclick=async()=>{try{await navigator.clipboard.writeText($('ccmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('cmd').textContent);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+
+function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find(b=>b.t==='moov'),ud=kids(u,m.s+m.h,m.e).find(b=>b.t==='udta'),me=kids(u,ud.s+ud.h,ud.e).find(b=>b.t==='meta'),il=kids(u,me.s+me.h+4,me.e).find(b=>b.t==='ilst'),cv=kids(u,il.s+il.h,il.e).find(b=>b.t==='covr'),d=kids(u,cv.s+cv.h,cv.e)[0];return new Blob([u.slice(d.s+16,d.e)],{type:u[d.s+11]===14?'image/png':'image/jpeg'})}catch{return null}}
+/* ---------- タグ確認 ---------- */
+const CODEC={mp4a:'AAC',alac:'Apple Lossless',Opus:'Opus(m4aとしては非対応のことがあります)'};
+let ckUrls=[];
+function inspect(buf,size){
+ const u=new Uint8Array(buf),top=kids(u,0,u.length),m=top.find(b=>b.t==='moov');
+ if(!m)throw new Error('m4a(MP4)形式ではないようです');
+ const o={frag:top.some(b=>b.t==='moof')},mk=kids(u,m.s+m.h,m.e);
+ for(const t of mk.filter(b=>b.t==='trak')){
+  const md=kids(u,t.s+t.h,t.e).find(b=>b.t==='mdia');if(!md)continue;
+  const mc=kids(u,md.s+md.h,md.e),h=mc.find(b=>b.t==='mdhd'),mi=mc.find(b=>b.t==='minf'),hd=mc.find(b=>b.t==='hdlr');
+  if(!h||!mi||(hd&&String.fromCharCode(u[hd.s+16],u[hd.s+17],u[hd.s+18],u[hd.s+19])!=='soun'))continue;
+  const v=u[h.s+8],ts=rd(u,h.s+(v?28:20)),du=v?rd(u,h.s+32)*4294967296+rd(u,h.s+36):rd(u,h.s+24);
+  const st=kids(u,mi.s+mi.h,mi.e).find(b=>b.t==='stbl'),sd=st&&kids(u,st.s+st.h,st.e).find(b=>b.t==='stsd');
+  if(sd){o.codec=String.fromCharCode(u[sd.s+20],u[sd.s+21],u[sd.s+22],u[sd.s+23]);o.sec=ts?du/ts:0;break}
+ }
+ o.kbps=o.sec?Math.round(size*8/o.sec/1000):0;
+ try{const ud=mk.find(b=>b.t==='udta'),me=kids(u,ud.s+ud.h,ud.e).find(b=>b.t==='meta'),il=kids(u,me.s+me.h+4,me.e).find(b=>b.t==='ilst'),cv=kids(u,il.s+il.h,il.e).find(b=>b.t==='covr'),d=kids(u,cv.s+cv.h,cv.e)[0];
+  o.cover=new Blob([u.slice(d.s+16,d.e)],{type:u[d.s+11]===14?'image/png':'image/jpeg'})}catch{}
+ return o;
+}
+$('ck').onchange=async e=>{
+ const fs=[...e.target.files];ckUrls.forEach(URL.revokeObjectURL);ckUrls=[];$('cres').innerHTML='';
+ for(const f of fs){
+  let h=`<div class="ck"><b>${E(f.name)}</b>`;
+  try{const buf=await f.arrayBuffer(),t=readTags(buf),o=inspect(buf,f.size);
+   const R=(n,v)=>`<dt>${n}</dt><dd>${v?E(v):'<span class="no">なし</span>'}</dd>`;
+   const mm=o.sec?Math.floor(o.sec/60)+':'+String(Math.round(o.sec%60)).padStart(2,'0'):'';
+   h+='<dl>'+F.map(([k,n])=>R(n.replace(/[(（].*$/,''),t[k])).join('')+R('ジャケット',o.cover?'あり':'')+R('形式',o.codec?(CODEC[o.codec]||o.codec):'')+R('長さ',mm)+R('ビットレート(概算)',o.kbps?o.kbps+' kbps':'')+'</dl>';
+   if(o.frag)h+='<p class="hint">分割(fragmented)形式です。タグの書き込みには対応していません。</p>';
+   if(o.cover){const url=URL.createObjectURL(o.cover);ckUrls.push(url);h+=`<img src="${url}" alt="ジャケット">`}
+  }catch(x){h+=`<p class="hint">読み取れませんでした: ${E(x.message)}</p>`}
+  $('cres').insertAdjacentHTML('beforeend',h+'</div>');
+ }
+ e.target.value='';
+};
+
+load();
+</script>
+</body>
+</html>
