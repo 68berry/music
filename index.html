@@ -80,13 +80,14 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 .pb{flex:none;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:10px}
 .fb{position:relative;height:48px;min-height:0;padding:0 14px;font-size:16px;line-height:1;white-space:nowrap;background:#060608;color:#fff;border:1px solid var(--ln)}
 .fb[data-n]::after{content:attr(data-n);position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:#fff;color:#060608;font-size:12px;line-height:20px;text-align:center;font-weight:700}
-#fth{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:14px}
+#fth{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;margin-top:14px}
 #fth:empty{display:none}
-.th{display:flex;align-items:center;gap:8px;color:var(--sb)}
-.tb{width:128px;height:128px;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
-.tb video{max-width:128px;max-height:128px;pointer-events:none;transition:transform .25s}
+.th{display:flex;flex-direction:column;align-items:center;gap:12px}
+.tb{width:520px;height:520px;max-width:100%;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.tb video{max-width:520px;max-height:520px;pointer-events:none;transition:transform .25s}
 .fb.on{background:#850120;border-color:#850120}
-#cp,#ccp,#mcp,#fcp{display:block;margin:10px auto 0}
+#cp,#ccp,#mcp,#fcp,#ucp1,#ucp2{display:block;margin:10px auto 0}
+.pre{white-space:pre-wrap}
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #selbar{justify-content:center}
 #selcnt{text-align:center}
@@ -112,13 +113,17 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </section>
 <section class="tp" id="tp2" hidden><textarea id="murl" rows="2" aria-label="URL" style="margin:0 0 6px"></textarea><code id="mcmd"></code><button id="mcp" aria-label="コピー" style="width:72px;height:40px"></button></section><section class="tp" id="tp3" hidden>
 <div style="display:flex;gap:8px;align-items:flex-start"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/*,.mp4,.MP4" multiple hidden></div>
-<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="fb" data-f="h">左右反転</button><button class="fb" data-f="v">上下反転</button><button class="fb" data-f="r">右90度回転</button><button class="fb" data-f="l">左90度回転</button><button class="fb" data-f="r2">右180度回転</button><button class="fb" data-f="l2">左180度回転</button></div>
+<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="fb" data-f="h">左右反転</button><button class="fb" data-f="v">上下反転</button><button class="fb" data-f="r">右90度回転</button><button class="fb" data-f="l">左90度回転</button><button class="fb" data-f="r2">180度回転</button></div>
 <div id="fth"></div>
 <code id="fcmd"></code><button id="fcp" aria-label="コピー" style="width:72px;height:40px"></button>
-</section><section class="tp" id="tp4" hidden></section>
+</section><section class="tp" id="tp4" hidden>
+<textarea id="uurl" rows="2" aria-label="URL" style="margin:0 0 10px"></textarea>
+<div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
+<div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
+</section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612101759</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612102233</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -371,7 +376,7 @@ $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').tex
 const I2=[[1,0],[0,1]];
 const mul=(A,B)=>[[A[0][0]*B[0][0]+A[0][1]*B[1][0],A[0][0]*B[0][1]+A[0][1]*B[1][1]],[A[1][0]*B[0][0]+A[1][1]*B[1][0],A[1][0]*B[0][1]+A[1][1]*B[1][1]]];
 const same=(A,B)=>A.every((r,i)=>r.every((x,j)=>x===B[i][j]));
-const OPS={h:[[-1,0],[0,1]],v:[[1,0],[0,-1]],r:[[0,-1],[1,0]],l:[[0,1],[-1,0]],r2:[[-1,0],[0,-1]],l2:[[-1,0],[0,-1]]};
+const OPS={h:[[-1,0],[0,1]],v:[[1,0],[0,-1]],r:[[0,-1],[1,0]],l:[[0,1],[-1,0]],r2:[[-1,0],[0,-1]]};
 const ROT=[I2,OPS.l,mul(OPS.l,OPS.l),mul(OPS.l,mul(OPS.l,OPS.l))];
 let seq=[];
 const netM=()=>seq.reduce((N,k)=>mul(OPS[k],N),I2);
@@ -409,7 +414,7 @@ const FILES=new Map(),base=n=>n.split('/').pop();
 function mkTile(f){
  const url=URL.createObjectURL(f),el=document.createElement('div');el.className='th';
  const V=()=>`<div class="tb"><video muted playsinline preload="metadata" src="${url}#t=0.1"></video></div>`;
- el.innerHTML=V()+'<span>→</span>'+V();
+ el.innerHTML=V()+V();
  const vs=[...el.querySelectorAll('video')];
  vs.forEach(v=>v.addEventListener('loadedmetadata',()=>{try{v.currentTime=Math.min(0.1,(v.duration||1)/2)}catch{}}));
  const t={file:f,url,el,M0:null,res:vs[1]};
@@ -436,6 +441,16 @@ $('fvp').onchange=e=>{const cur=$('fvf').value.split('\n').map(x=>x.trim()).filt
  for(const f of e.target.files){const old=FILES.get(f.name);if(old)dispose(old);FILES.set(f.name,mkTile(f));if(!cur.includes(f.name))cur.push(f.name)}
  $('fvf').value=cur.join('\n');e.target.value='';fcmd()};
 $('fcp').onclick=async()=>{fcmd();if(!$('fcmd').textContent)return toast('向きを選んでください');try{await navigator.clipboard.writeText($('fcmd').textContent);toast('コピーしました');$('fvf').value='';fcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+/* ---------- URL: mp4リスト / jpgリスト ---------- */
+let ucd=[0,0];
+function ucmd(){
+ const u=($('uurl').value.split(/\s+/).filter(Boolean)[0])||'URL';
+ $('ucmd1').textContent=`yt-dlp -g -f "b[protocol=https]" "${u}" | sed 's/[?#].*//' >> urls.txt\ncat urls.txt | pbcopy\nrm urls.txt`;
+ $('ucmd2').textContent=`python3 -c "import sys,json,urllib.request as u;d=json.load(u.urlopen('https://api.fxtwitter.com/'+sys.argv[1].split('x.com/')[1].split('?')[0]));[print(p['url']+'#.jpg') for p in d['tweet']['media']['photos']]" "${u}" | pbcopy`;
+}
+$('uurl').oninput=()=>{ucd=[0,0];ucmd()};ucmd();
+async function ucopy(i){try{await navigator.clipboard.writeText($('ucmd'+(i+1)).textContent);toast('コピーしました');ucd[i]=1;if(ucd[0]&&ucd[1]){$('uurl').value='';ucd=[0,0];ucmd()}}catch{toast('コピーに失敗しました。長押しで選択してください')}}
+$('ucp1').onclick=()=>ucopy(0);$('ucp2').onclick=()=>ucopy(1);
 load();
 </script>
 </body>
