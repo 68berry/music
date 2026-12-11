@@ -26,7 +26,8 @@ code{display:block;word-break:break-all;font-size:12px;color:var(--hi);margin:6p
 .hint{color:var(--sb);font-size:12px;margin:6px 0 0}
 ul{list-style:none;margin:0;padding:0}
 li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--ln)}
-li.on{background:#850120;border-radius:10px;padding-left:10px;padding-right:10px}
+li.on{background:#850120;border-radius:10px;margin:0 -6px;padding-left:10px;padding-right:10px}
+li.on button{background:#060608}
 li.on span{color:#fff;opacity:.75}
 li.on i{background:#fff}
 li .t{flex:1;min-width:0}
@@ -88,12 +89,15 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 .tb{width:520px;height:520px;max-width:100%;display:flex;align-items:center;justify-content:center;background:#060608;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
 .tb video{max-width:520px;max-height:520px;pointer-events:none;transition:transform .25s}
 .fb.on{background:#850120;border-color:#850120}
-#cp,#ccp,#mcp,#fcp,#ucp1,#ucp2{display:block;margin:10px auto 0}
+#cp,#ccp,#mcp,#fcp,#ucp1,#ucp2,#ucp3{display:block;margin:10px auto 0}
 .pre{white-space:pre-wrap}
 .tl{display:block;margin:10px auto;background:#850120;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-family:ui-monospace,Menlo,monospace;text-align:center}
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #selbar{justify-content:center}
-#selcnt{text-align:center}
+#selcnt{text-align:center;font-size:14px}
+.two{display:flex;gap:10px}
+.two>.fld{flex:1;min-width:0}
+#f_title[readonly]{opacity:.5}
 #selbar{gap:6px}
 #selbar button{font-size:14px;padding:6px 7px;min-height:40px}
 [hidden]{display:none!important}
@@ -123,23 +127,25 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <textarea id="uurl" rows="2" aria-label="URL" style="margin:0 0 10px"></textarea>
 <div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
+<div style="border-top:1px solid var(--ln);margin:18px 0 12px"></div>
+<input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
 <button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
 <button class="tl" data-c="python3 -m pip install --upgrade pip">python3 -m pip install --upgrade pip</button>
 </section>
-<div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
+<div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612111025</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612111544</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
 <div id="form"></div>
-<div class="row"><button id="srch" class="s">曲名からリリース日・ジャケットを検索</button></div>
+<div class="row" style="justify-content:center"><button id="srch" class="s">iTunesで検索</button></div>
 <div id="res"></div>
-<label class="f"><input type="checkbox" id="auto" checked> 保存時にファイルへ書き出す(共有シート)</label>
-<div class="row"><button id="save">タグを書き込んで保存</button><button id="exp" class="s">m4aを書き出し</button></div>
+<input type="checkbox" id="auto" checked hidden>
+<div class="row" style="justify-content:center"><button id="save" aria-label="タグを書き込んで保存" style="width:72px;height:40px"></button></div>
 </section>
 </main>
 <div id="toast" role="status"></div>
@@ -165,7 +171,7 @@ const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const isId=x=>/^[\w-]{11}$/.test(x)&&(/[\d_-]/.test(x)||(/[a-z]/.test(x.slice(1))&&/[A-Z]/.test(x.slice(1))));
 const cleanTitle=t=>{const c=String(t||'').replace(/\s*\[([\w-]{11})\]\s*$/,(m,id)=>isId(id)?'':m).trim();return c||t};
 const nd=d=>String(d||'').replace(/^(\d{4})-(\d{2})-(\d{2}).*/,'$1$2$3');
-const F=[['title','曲名'],['artist','アーティスト'],['album','アルバム'],['albumartist','アルバムアーティスト'],['date','リリース日(例 20001231)']];
+const F=[['title','曲名'],['artist','アーティスト'],['album','アルバム'],['albumartist','アルバムアーティスト'],['date','リリース']];
 const CH=['artist','album','albumartist'];
 
 /* ---------- 保存(IndexedDB) ---------- */
@@ -218,7 +224,8 @@ function renderList(){
 }
 $('list').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);const li=e.target.closest('li');if(!li)return;if(selMode){const r=lib[+li.dataset.i];sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}play(+li.dataset.i,true)};
 
-$('form').innerHTML=F.map(([k,n])=>`<label class="f" for="f_${k}">${n}</label><input id="f_${k}" autocomplete="off" autocapitalize="off">${CH.includes(k)?`<div class="chips" data-k="${k}"></div>`:''}`).join('');
+const FN=Object.fromEntries(F),fld=k=>`<div class="fld"><label class="f" for="f_${k}">${FN[k]}</label><input id="f_${k}" autocomplete="off" autocapitalize="off">${CH.includes(k)?`<div class="chips" data-k="${k}"></div>`:''}</div>`;
+$('form').innerHTML=fld('title')+`<div class="two">${fld('artist')}${fld('albumartist')}</div>`+fld('album')+fld('date');
 function chips(){
  for(const k of CH)document.querySelector(`.chips[data-k=${k}]`).innerHTML=hist[k].map(v=>`<button class="s" data-k="${k}" data-v="${E(v)}">${E(v)}</button>`).join('');
 }
@@ -234,7 +241,7 @@ function verUI(){let seen=0;try{seen=+localStorage.getItem('seen')||0}catch{}
  $('ver').hidden=!(/[?&]v=/.test(location.search)||(!seen&&!lib.length&&tabi<0&&!selMode))}
 function tabUI(){verUI();TP.forEach((id,i)=>$(id).hidden=i!==tabi);document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===tabi);b.setAttribute('aria-selected',i===tabi)})}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;tabi=tabi===i?-1:i;if(!$('vedit').hidden)show(false);tabUI()};
-function openEdit(i){bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
+function openEdit(i){bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=false;ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
 
 /* ---------- 取り込み ---------- */
 $('pick').onchange=async e=>{
@@ -256,7 +263,7 @@ $('srch').onclick=async()=>{
  catch{$('res').innerHTML='<p class="hint">検索に失敗しました。通信状況を確認してください。</p>'}
 };
 $('res').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;const h=hits[+b.dataset.i];
- $('f_title').value=h.trackName;$('f_artist').value=h.artistName;$('f_album').value=h.collectionName||'';
+ if(!$('f_title').readOnly)$('f_title').value=h.trackName;$('f_artist').value=h.artistName;$('f_album').value=h.collectionName||'';
  if(!$('f_albumartist').value)$('f_albumartist').value=h.artistName;
  $('f_date').value=nd((h.releaseDate||'').slice(0,10));
  pend=(h.artworkUrl100||'').replace('100x100bb','600x600bb');toast('候補を反映しました')};
@@ -273,20 +280,16 @@ $('save').onclick=async()=>{
  r.done=1;await tx('readwrite',s=>s.put(r));await load();show(false);toast(note);if($('auto').checked)await exportFile(r);
 };
 async function exportFile(r){const f=new File([r.blob],fileName(r),{type:'audio/mp4'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')toast('共有できませんでした。「m4aを書き出し」を押してください')}}
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x.name!=='AbortError')toast('共有できませんでした。もう一度保存してください')}}
  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
-$('exp').onclick=()=>bulk?exportMany(selRecs()):exportFile(ed);
-try{$('auto').checked=localStorage.getItem('auto')!=='0'}catch{}
-$('auto').onchange=()=>{try{localStorage.setItem('auto',$('auto').checked?1:0)}catch{}};
 
 /* ---------- 選択・一括編集 ---------- */
 let selMode=0,bulk=0;const sel=new Set();
 const selRecs=()=>lib.filter(r=>sel.has(r.id));
-function selUI(){$('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);$('sdel').disabled=!sel.size;$('sdelall').disabled=!lib.length;$('selcnt').textContent=sel.size+'曲を選択';$('sedit').disabled=!sel.size;$('sexp').disabled=!sel.size}
+function selUI(){$('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);$('sdel').disabled=!sel.size;$('sdelall').disabled=!lib.length;$('selcnt').textContent=sel.size+'曲を選択';$('sedit').disabled=!sel.size}
 $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{if(sel.size===lib.length)sel.clear();else lib.forEach(r=>sel.add(r.id));renderList()};
 $('sedit').onclick=()=>openBulk();
-$('sexp').onclick=()=>exportMany(selRecs());
 const stopIfPlaying=ids=>{if(pi>=0&&lib[pi]&&ids.has(lib[pi].id)){au.pause();pi=-1;openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true}};
 $('sdel').onclick=async()=>{const rs=selRecs();if(!rs.length)return;stopIfPlaying(new Set(rs.map(r=>r.id)));for(const r of rs)await tx('readwrite',s=>s.delete(r.id));sel.clear();await load()};
 $('sdelall').onclick=async()=>{if(!lib.length)return;stopIfPlaying(new Set(lib.map(r=>r.id)));await tx('readwrite',s=>s.clear());sel.clear();await load()};
@@ -294,7 +297,7 @@ function openBulk(){
  const rs=selRecs();if(!rs.length)return;bulk=1;ed=null;pend=null;$('res').innerHTML='';
  const com=k=>{const v=rs.map(r=>k==='date'?nd(r[k]):(r[k]||''));return v.every(x=>x===v[0])?v[0]:''};
  F.forEach(([k])=>$('f_'+k).value=k==='title'?rs[0].title:com(k));
- document.querySelector('label[for=f_title]').textContent=rs.length===1?'曲名':'曲名(検索用・一括では書き換えません)';
+ document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=rs.length>1;
  $('binfo').hidden=false;$('binfo').textContent=rs.length===1?'1曲を編集します。':rs.length+'曲を一括編集します。空欄の項目は、各曲の今の内容のままです。';
  chips();show(true);
 }
@@ -318,7 +321,7 @@ const fileName=r=>r.fname||(`${r.artist?r.artist+' - ':''}${r.title}.m4a`.replac
 async function exportMany(rs){
  if(!rs.length)return;
  const fs=rs.map(r=>new File([r.blob],fileName(r),{type:'audio/mp4'}));
- if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(x){if(x.name!=='AbortError')toast('共有できませんでした。一覧の「書き出し」を押してください')}}
+ if(navigator.canShare&&navigator.canShare({files:fs})){try{await navigator.share({files:fs})}catch(x){if(x.name!=='AbortError')toast('共有できませんでした。もう一度保存してください')}}
  else for(const f of fs){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();await new Promise(r=>setTimeout(r,400))}
 }
 
@@ -460,6 +463,9 @@ $('uurl').oninput=()=>{ucd=[0,0];ucmd()};ucmd();
 async function ucopy(i){try{await navigator.clipboard.writeText($('ucmd'+(i+1)).textContent);toast('コピーしました');ucd[i]=1;if(ucd[0]&&ucd[1]){$('uurl').value='';ucd=[0,0];ucmd()}}catch{toast('コピーに失敗しました。長押しで選択してください')}}
 $('ucp1').onclick=()=>ucopy(0);$('ucp2').onclick=()=>ucopy(1);
 document.querySelectorAll('.tl').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}});
+const cutQ=t=>t.trim().replace(/\?[\s\S]*$/,'');
+$('xurl').oninput=()=>{const c=cutQ($('xurl').value);if(c!==$('xurl').value)$('xurl').value=c};
+$('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 load();
 </script>
 </body>
