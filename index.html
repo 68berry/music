@@ -33,8 +33,10 @@ li .t{flex:1;min-width:0}
 li b,li span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
 li span{color:var(--sb);font-size:13px}
 li i{width:10px;height:10px;border-radius:50%;background:#850120}
-.cb{flex:none;width:22px;height:22px;border:2px solid var(--sb);border-radius:50%}
-.cb.on{background:#850120;border-color:#850120}
+.cb{flex:none;width:24px;height:24px;border:2px solid var(--sb);border-radius:50%}
+li.on .cb{border-color:#fff}
+.cb.on{background:#850120;border-color:#fff}
+.cb.on::after{content:"";display:block;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);margin:2px 0 0 6px}
 li button{background:#850120;border:0;width:44px;height:34px;min-height:0;padding:0;border-radius:10px}
 label.f{display:block;color:var(--sb);font-size:13px;margin-top:10px}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0}
@@ -88,6 +90,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 .fb.on{background:#850120;border-color:#850120}
 #cp,#ccp,#mcp,#fcp,#ucp1,#ucp2{display:block;margin:10px auto 0}
 .pre{white-space:pre-wrap}
+.tl{display:block;margin:10px auto;background:#850120;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:16px;font-family:ui-monospace,Menlo,monospace;text-align:center}
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #selbar{justify-content:center}
 #selcnt{text-align:center}
@@ -98,7 +101,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </head>
 <body>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="ホーム">🍓🫐</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -121,9 +124,14 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
+<section class="tp" id="tp5" hidden>
+<button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
+<button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
+<button class="tl" data-c="python3 -m pip install --upgrade pip">python3 -m pip install --upgrade pip</button>
+</section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">全選択</button><button id="sedit">一括編集</button><button id="sexp" class="s">書き出し</button><button id="sdel" class="s">削除</button><button id="sdelall" class="s">全削除</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612102233</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612111025</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -220,7 +228,7 @@ $('form').addEventListener('pointerdown',e=>{const b=e.target.closest('.chips bu
 $('form').addEventListener('contextmenu',e=>{if(e.target.closest('.chips button'))e.preventDefault()});
 $('form').onclick=e=>{const b=e.target.closest('.chips button');if(!b)return;if(lp){lp=0;return}$('f_'+b.dataset.k).value=b.dataset.v};
 function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;if(edit)scrollTo(0,0)}
-const TP=['tp0','tp1','tp2','tp3','tp4'];let tabi=-1;
+const TP=['tp0','tp1','tp2','tp3','tp4','tp5'];let tabi=-1;
 function verUI(){let seen=0;try{seen=+localStorage.getItem('seen')||0}catch{}
  if(lib.length&&!seen){seen=1;try{localStorage.setItem('seen','1')}catch{}}
  $('ver').hidden=!(/[?&]v=/.test(location.search)||(!seen&&!lib.length&&tabi<0&&!selMode))}
@@ -286,8 +294,8 @@ function openBulk(){
  const rs=selRecs();if(!rs.length)return;bulk=1;ed=null;pend=null;$('res').innerHTML='';
  const com=k=>{const v=rs.map(r=>k==='date'?nd(r[k]):(r[k]||''));return v.every(x=>x===v[0])?v[0]:''};
  F.forEach(([k])=>$('f_'+k).value=k==='title'?rs[0].title:com(k));
- document.querySelector('label[for=f_title]').textContent='曲名(検索用・一括では書き換えません)';
- $('binfo').hidden=false;$('binfo').textContent=rs.length+'曲を一括編集します。空欄の項目は、各曲の今の内容のままです。';
+ document.querySelector('label[for=f_title]').textContent=rs.length===1?'曲名':'曲名(検索用・一括では書き換えません)';
+ $('binfo').hidden=false;$('binfo').textContent=rs.length===1?'1曲を編集します。':rs.length+'曲を一括編集します。空欄の項目は、各曲の今の内容のままです。';
  chips();show(true);
 }
 async function saveBulk(){
@@ -297,7 +305,7 @@ async function saveBulk(){
  if(pend){try{art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
  addHist(t);let ok=0,ng=0;
  for(const r of rs){
-  Object.assign(r,t);if(art)r.art=art;
+  Object.assign(r,t);if(rs.length===1&&$('f_title').value.trim())r.title=$('f_title').value.trim();if(art)r.art=art;
   const a=r.art?{bytes:new Uint8Array(await r.art.arrayBuffer()),flag:r.art.type==='image/png'?14:13}:null;
   try{r.blob=writeTags(await r.blob.arrayBuffer(),{title:r.title,artist:r.artist,album:r.album,albumartist:r.albumartist,date:r.date},a);ok++}catch{ng++}
   r.done=1;await tx('readwrite',s=>s.put(r));
@@ -451,6 +459,7 @@ function ucmd(){
 $('uurl').oninput=()=>{ucd=[0,0];ucmd()};ucmd();
 async function ucopy(i){try{await navigator.clipboard.writeText($('ucmd'+(i+1)).textContent);toast('コピーしました');ucd[i]=1;if(ucd[0]&&ucd[1]){$('uurl').value='';ucd=[0,0];ucmd()}}catch{toast('コピーに失敗しました。長押しで選択してください')}}
 $('ucp1').onclick=()=>ucopy(0);$('ucp2').onclick=()=>ucopy(1);
+document.querySelectorAll('.tl').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}});
 load();
 </script>
 </body>
