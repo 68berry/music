@@ -97,6 +97,14 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 #selcnt{text-align:center;font-size:14px}
 .artbox{width:96px;height:96px;border:1px solid var(--ln);border-radius:10px;background:#060608;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .artbox img{width:100%;height:100%;object-fit:contain}
+#lhead{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+#newf{width:44px;height:44px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center}
+#fhead{display:flex;align-items:center;gap:8px;font-size:18px;min-width:0}
+#fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li.fo svg{flex:none}
+#fsheet{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#fsc{width:min(100%,420px);max-height:70vh;overflow:auto;background:#060608;border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
+#fsc button{text-align:left}
 .two{display:flex;gap:10px}
 .two>.fld{flex:1;min-width:0}
 #f_title[readonly]{opacity:.5}
@@ -137,9 +145,10 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
 <button class="tl" data-c="python3 -m pip install --upgrade pip">python3 -m pip install --upgrade pip</button>
 </section>
-<div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button></div>
+<div id="lhead"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><div id="fhead" hidden><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg><span id="fname"></span></div></div>
+<div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612120956</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612122044</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -150,6 +159,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <input type="checkbox" id="auto" checked hidden>
 </section>
 </main>
+<div id="fsheet" hidden><div id="fsc"></div></div>
 <div id="toast" role="status"></div>
 <footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button></div></footer>
 <section id="vpl" hidden>
@@ -212,19 +222,39 @@ let hist={artist:[],album:[],albumartist:[]};
 try{Object.assign(hist,JSON.parse(localStorage.getItem('hist')||'{}'))}catch{}
 const saveHist=()=>{try{localStorage.setItem('hist',JSON.stringify(hist))}catch{}};
 function addHist(t){for(const k of CH){const x=(t[k]||'').trim();if(x)hist[k]=[x,...hist[k].filter(y=>y!==x)].slice(0,300)}saveHist()}
-let lib=[],pi=-1,ed=null,pend=null,curUrl='',artUrl='';
+let folders=[];try{folders=JSON.parse(localStorage.getItem('folders')||'[]')}catch{}
+const saveF=()=>{try{localStorage.setItem('folders',JSON.stringify(folders))}catch{}};
+let undo=null;try{undo=JSON.parse(localStorage.getItem('undo')||'null')}catch{}
+const saveU=()=>{try{undo?localStorage.setItem('undo',JSON.stringify(undo)):localStorage.removeItem('undo')}catch{}};
+async function purgeUndo(){if(undo&&undo.ids.length)for(const id of undo.ids)await tx('readwrite',s=>s.delete(id));undo=null;saveU()}
+let lib=[],pid=null,qids=null,ord=[],cur=null,ed=null,pend=null,curUrl='',artUrl='';
 const au=$('au');
 const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',3500)};
 async function load(){
- lib=await tx('readonly',s=>s.getAll());
+ if(undo&&Date.now()-undo.t>6048e5)await purgeUndo();
+ const hid=new Set(undo?undo.ids:[]);
+ lib=(await tx('readonly',s=>s.getAll())).filter(r=>!hid.has(r.id));
  for(const r of lib){const c=cleanTitle(r.title);if(c!==r.title){r.title=c;await tx('readwrite',s=>s.put(r))}}
  try{if(!localStorage.getItem('histSeed')&&lib.length){for(const r of [...lib].reverse())for(const k of CH){const x=(r[k]||'').trim();if(x&&!hist[k].includes(x))hist[k].push(x)}saveHist();localStorage.setItem('histSeed','1')}}catch{}
+ {let ch=0;const ok=new Set(lib.map(r=>r.id));folders.forEach(f=>{const n=f.ids.filter(x=>ok.has(x));if(n.length!==f.ids.length){f.ids=n;ch=1}});if(ch)saveF()}
  renderList()}
+const FOLD='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
 function renderList(){
- $('list').innerHTML=lib.map((r,i)=>`<li data-i="${i}" class="${i===pi?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`).join('');
+ const f=folders.find(x=>x.id===cur)||null;if(cur&&!f)cur=null;
+ const cnt=x=>x.ids.filter(id=>lib.some(r=>r.id===id)).length;
+ let h=f?'':folders.map(x=>`<li data-f="${x.id}" class="fo">${selMode?`<span class="cb${sel.has('f:'+x.id)?' on':''}"></span>`:''}${FOLD}<div class="t"><b>${E(x.name)}</b><span>${cnt(x)}曲</span></div>${selMode?'':`<button data-fe="${x.id}" aria-label="名前を変更"></button>`}</li>`).join('');
+ h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
+ $('list').innerHTML=h;
  selUI();verUI();
 }
-$('list').onclick=e=>{const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);const li=e.target.closest('li');if(!li)return;if(selMode){const r=lib[+li.dataset.i];sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}play(+li.dataset.i,true)};
+$('list').onclick=e=>{
+ const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);
+ const fb=e.target.closest('button[data-fe]');if(fb)return renameFolder(fb.dataset.fe);
+ const li=e.target.closest('li');if(!li)return;
+ if(li.dataset.f){if(selMode){const k='f:'+li.dataset.f;sel.has(k)?sel.delete(k):sel.add(k);return renderList()}cur=li.dataset.f;sel.clear();return renderList()}
+ const r=lib[+li.dataset.i];
+ if(selMode){sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}
+ qids=viewIdx().map(i=>lib[i].id);pid=r.id;buildOrd();play(+li.dataset.i,true)};
 
 const FN=Object.fromEntries(F),fld=k=>`<div class="fld"><label class="f" for="f_${k}">${FN[k]}</label><input id="f_${k}" autocomplete="off" autocapitalize="off">${CH.includes(k)?`<div class="chips" data-k="${k}"></div>`:''}</div>`;
 $('form').innerHTML=fld('title')+`<div class="two">${fld('artist')}${fld('albumartist')}</div>`+fld('album')+fld('date');
@@ -252,11 +282,11 @@ $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;co
 function openEdit(i){pendBlob=null;showBlob(lib[i].art||null);bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=false;ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
 
 /* ---------- 取り込み ---------- */
-$('pick').onchange=async e=>{
+$('pick').onchange=async e=>{askPersist();
  const fs=[...e.target.files];let last=-1;
  for(const f of fs){const buf=await f.arrayBuffer(),t=readTags(buf);
   const rec={fname:f.name,title:cleanTitle(t.title||f.name.replace(/\.[^.]+$/,'')),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
-  rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id}
+  rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id;{const F0=curFolder();if(F0){F0.ids.push(rec.id);saveF()}}}
  e.target.value='';await load();
 };
 
@@ -294,13 +324,63 @@ async function exportFile(r){const f=new File([r.blob],fileName(r),{type:'audio/
 /* ---------- 選択・一括編集 ---------- */
 let selMode=0,bulk=0;const sel=new Set();
 const selRecs=()=>lib.filter(r=>sel.has(r.id));
-function selUI(){$('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);$('sdel').disabled=!sel.size;$('sdelall').disabled=!lib.length;$('selcnt').textContent=sel.size+'曲を選択';$('sedit').disabled=!sel.size}
+const selFolders=()=>folders.filter(f=>sel.has('f:'+f.id));
+const curFolder=()=>folders.find(f=>f.id===cur)||null;
+const viewIdx=()=>{const f=curFolder();return f?f.ids.map(id=>lib.findIndex(r=>r.id===id)).filter(i=>i>=0):lib.map((r,i)=>i)};
+const viewKeys=()=>[...(curFolder()?[]:folders.map(f=>'f:'+f.id)),...viewIdx().map(i=>lib[i].id)];
+function selUI(){
+ const f=curFolder(),ns=selFolders().length;
+ $('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);
+ $('selcnt').textContent=sel.size+(ns?'件を選択':'曲を選択');
+ $('sdel').disabled=!sel.size;
+ $('sdelall').disabled=f?!f.ids.length:!(lib.length||folders.length);
+ $('sedit').disabled=!selRecs().length;$('sfold').disabled=!selRecs().length;$('sundo').disabled=!undo;
+ $('newf').hidden=!!f;$('fhead').hidden=!f;$('fname').textContent=f?f.name:'';
+}
 $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
-$('sall').onclick=()=>{if(sel.size===lib.length)sel.clear();else lib.forEach(r=>sel.add(r.id));renderList()};
+$('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
 $('sedit').onclick=()=>openBulk();
-const stopIfPlaying=ids=>{if(pi>=0&&lib[pi]&&ids.has(lib[pi].id)){au.pause();pi=-1;openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true}};
-$('sdel').onclick=async()=>{const rs=selRecs();if(!rs.length)return;stopIfPlaying(new Set(rs.map(r=>r.id)));for(const r of rs)await tx('readwrite',s=>s.delete(r.id));sel.clear();await load()};
-$('sdelall').onclick=async()=>{if(!lib.length)return;stopIfPlaying(new Set(lib.map(r=>r.id)));await tx('readwrite',s=>s.clear());sel.clear();await load()};
+const rmFromFolders=ids=>{folders.forEach(f=>f.ids=f.ids.filter(x=>!ids.has(x)));saveF()};
+const stopIfPlaying=ids=>{if(pid!=null&&ids.has(pid)){au.pause();pid=null;ord=[];openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true}};
+const cp=x=>JSON.parse(JSON.stringify(x));
+$('sdel').onclick=async()=>{
+ const f=curFolder(),rs=selRecs();
+ if(f){
+  const rem=new Set(rs.map(r=>r.id));await purgeUndo();
+  undo={t:Date.now(),ids:[],fdel:[],memb:[{fid:f.id,before:[...f.ids],removed:[...rem]}]};saveU();
+  f.ids=f.ids.filter(x=>!rem.has(x));saveF();sel.clear();return renderList()}
+ const fs=selFolders(),ids=new Set(rs.map(r=>r.id));await purgeUndo();
+ undo={t:Date.now(),ids:[...ids],fdel:fs.map(cp),memb:[]};
+ folders.filter(x=>!fs.includes(x)).forEach(x=>{const rem=x.ids.filter(i=>ids.has(i));if(rem.length)undo.memb.push({fid:x.id,before:[...x.ids],removed:rem})});
+ saveU();
+ if(fs.length){const k=new Set(fs.map(x=>x.id));folders=folders.filter(x=>!k.has(x.id))}
+ if(ids.size){stopIfPlaying(ids);rmFromFolders(ids)}else saveF();
+ sel.clear();await load()};
+$('sdelall').onclick=async()=>{
+ const f=curFolder();
+ if(f){
+  if(!f.ids.length)return;await purgeUndo();
+  undo={t:Date.now(),ids:[],fdel:[],memb:[{fid:f.id,before:[...f.ids],removed:[...f.ids]}]};saveU();
+  f.ids=[];saveF();sel.clear();return renderList()}
+ if(!lib.length&&!folders.length)return;
+ await purgeUndo();
+ undo={t:Date.now(),ids:lib.map(r=>r.id),fdel:folders.map(cp),memb:[]};saveU();
+ stopIfPlaying(new Set(undo.ids));folders=[];saveF();sel.clear();await load()};
+$('sundo').onclick=async()=>{
+ if(!undo)return;const u=undo;undo=null;saveU();
+ for(const m of u.memb){const f=folders.find(x=>x.id===m.fid);if(!f)continue;const rem=new Set(m.removed),now=new Set(f.ids);f.ids=[...m.before.filter(id=>now.has(id)||rem.has(id)),...f.ids.filter(id=>!m.before.includes(id))]}
+ for(const fd of u.fdel)if(!folders.some(x=>x.id===fd.id))folders.push(fd);
+ saveF();sel.clear();await load()};
+const newFolder=n=>{const f={id:'k'+Date.now().toString(36)+(Math.random()*1e4|0),name:n,ids:[]};folders.push(f);saveF();return f};
+$('newf').onclick=()=>{const n=(prompt('フォルダ名')||'').trim();if(n){newFolder(n);renderList()}};
+function renameFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const n=(prompt('フォルダ名',f.name)||'').trim();if(n){f.name=n;saveF();renderList()}}
+$('sfold').onclick=()=>{if(!selRecs().length)return;$('fsc').innerHTML=folders.map(f=>`<button class="s" data-pf="${f.id}">${E(f.name)}</button>`).join('')+'<button class="s" data-pf="new">+ 新規フォルダ</button>';$('fsheet').hidden=false};
+$('fsheet').onclick=e=>{
+ if(e.target===$('fsheet')){$('fsheet').hidden=true;return}
+ const b=e.target.closest('button[data-pf]');if(!b)return;
+ let f;if(b.dataset.pf==='new'){const n=(prompt('フォルダ名')||'').trim();if(!n)return;f=newFolder(n)}else f=folders.find(x=>x.id===b.dataset.pf);
+ if(!f)return;let n=0;for(const r of selRecs())if(!f.ids.includes(r.id)){f.ids.push(r.id);n++}
+ saveF();$('fsheet').hidden=true;sel.clear();renderList();toast(n+'曲を「'+f.name+'」に追加しました')};
 function openBulk(){
  const rs=selRecs();if(!rs.length)return;bulk=1;ed=null;pend=null;pendBlob=null;showBlob(rs.every(r=>r.art)?rs[0].art:null);$('res').innerHTML='';
  const com=k=>{const v=rs.map(r=>k==='date'?nd(r[k]):(r[k]||''));return v.every(x=>x===v[0])?v[0]:''};
@@ -338,7 +418,7 @@ const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',pause:'<path d="M7 5v14M17 5v14"/
 let sh=0,rp=0,r1=0;
 const openPl=v=>{$('vpl').hidden=!v};
 function play(i,open){
- const r=lib[i];if(!r)return;pi=i;
+ const r=lib[i];if(!r)return;pid=r.id;if(!ord.includes(pid))buildOrd();
  if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(()=>{});
  if(artUrl)URL.revokeObjectURL(artUrl);artUrl=r.art?URL.createObjectURL(r.art):'';
  $('pt').textContent=r.title;$('pr').textContent=r.artist||'';
@@ -347,15 +427,26 @@ function play(i,open){
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:r.title,artist:r.artist||'',album:r.album||'',artwork:artUrl?[{src:artUrl,sizes:'600x600',type:r.art.type||'image/jpeg'}]:[]});
  renderList();if(open)openPl(true);
 }
-const rnd=()=>{let n;do n=Math.random()*lib.length|0;while(n===pi&&lib.length>1);return n};
-const step=d=>{if(lib.length)play(d>0&&sh?rnd():(pi+d+lib.length)%lib.length)};
+const ci=()=>lib.findIndex(r=>r.id===pid);
+const baseIds=()=>{const q=(qids||lib.map(r=>r.id)).filter(id=>lib.some(r=>r.id===id));return q.length?q:lib.map(r=>r.id)};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function buildOrd(){const b=baseIds();ord=sh?(b.includes(pid)?[pid,...shuf(b.filter(id=>id!==pid))]:shuf(b)):b}
+function nextId(wrap){
+ const p=ord.indexOf(pid);
+ if(p>=0&&p<ord.length-1)return ord[p+1];
+ if(!(wrap||rp))return null;
+ if(sh){const o=shuf(baseIds());if(o.length>1&&o[0]===pid){const j=1+(Math.random()*(o.length-1)|0);[o[0],o[j]]=[o[j],o[0]]}ord=o;return o[0]}
+ return ord[0]}
+const prevId=()=>{const p=ord.indexOf(pid);return p>0?ord[p-1]:ord[ord.length-1]};
+const playId=(id,open)=>{const i=lib.findIndex(r=>r.id===id);if(i>=0)play(i,open)};
+const step=d=>{if(!lib.length)return;if(!ord.length)buildOrd();const id=d>0?nextId(true):prevId();if(id!=null)playId(id)};
 const tg=(id,f)=>{$(id).onclick=()=>$(id).classList.toggle('on',f())};
-tg('vs',()=>sh=!sh);tg('vr',()=>rp=!rp);tg('v1r',()=>au.loop=r1=!r1);
+tg('vs',()=>{sh=!sh;buildOrd();return sh});tg('vr',()=>rp=!rp);tg('v1r',()=>au.loop=r1=!r1);
 $('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
-const pp=()=>{if(pi<0)return lib.length&&play(0);au.paused?au.play():au.pause()};
+const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}au.paused?au.play():au.pause()};
 $('bt').onclick=pp;$('vt').onclick=pp;
-$('mini').onclick=$('pa').onclick=()=>{if(pi>=0)openPl(true)};
-au.onended=()=>{if(sh&&lib.length>1)play(rnd());else if(pi<lib.length-1)play(pi+1);else if(rp)play(0)};
+$('mini').onclick=$('pa').onclick=()=>{if(ci()>=0)openPl(true)};
+au.onended=()=>{const id=nextId(false);if(id!=null)playId(id)};
 au.onplay=au.onpause=()=>{$('ic').innerHTML=au.paused?'<path d="M7 4v16l13-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
 au.ontimeupdate=()=>{if(au.duration)$('vsk').value=au.currentTime/au.duration};
 $('vsk').oninput=e=>{if(au.duration)au.currentTime=e.target.value*au.duration};
@@ -385,7 +476,7 @@ function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find
 /* ---------- ジャケット取得 ---------- */
 
 /* ---------- 🍓🫐: どの画面からでもホームへ。ホームでは公式ページを新しいタブで開く ---------- */
-const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else window.open('https://github.com/68berry/music','_blank','noopener')};
+const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else if(cur){cur=null;sel.clear();renderList()}else window.open('https://github.com/68berry/music','_blank','noopener')};
 $('home').onclick=goHome;$('vhome').onclick=()=>openPl(false);
 function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
  $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
@@ -474,6 +565,8 @@ document.querySelectorAll('.tl').forEach(b=>b.onclick=async()=>{try{await naviga
 const cutQ=t=>t.trim().replace(/\?[\s\S]*$/,'');
 $('xurl').oninput=()=>{const c=cutQ($('xurl').value);if(c!==$('xurl').value)$('xurl').value=c};
 $('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
+askPersist();
 load();
 </script>
 </body>
