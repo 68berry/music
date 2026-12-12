@@ -95,6 +95,8 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 .chips button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #selbar{justify-content:center}
 #selcnt{text-align:center;font-size:14px}
+.artbox{width:96px;height:96px;border:1px solid var(--ln);border-radius:10px;background:#060608;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.artbox img{width:100%;height:100%;object-fit:contain}
 .two{display:flex;gap:10px}
 .two>.fld{flex:1;min-width:0}
 #f_title[readonly]{opacity:.5}
@@ -127,7 +129,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 <textarea id="uurl" rows="2" aria-label="URL" style="margin:0 0 10px"></textarea>
 <div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
-<div style="border-top:1px solid var(--ln);margin:18px 0 12px"></div>
+<div class="hint" style="margin:18px 0 0">X URL</div>
 <input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
@@ -137,15 +139,15 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 </section>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612111544</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612120956</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
 <div id="form"></div>
-<div class="row" style="justify-content:center"><button id="srch" class="s">iTunesで検索</button></div>
+<div class="row" style="justify-content:center"><label class="artbox" for="artp" aria-label="アルバムアート"><img id="artimg" alt="" hidden><svg id="artplus" viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="artp" type="file" accept="image/jpeg,image/png" hidden></div>
+<div class="row" style="justify-content:center;align-items:center"><button id="srch" class="s">iTunes</button><button id="save" aria-label="タグを書き込んで保存" style="width:72px;height:40px"></button></div>
 <div id="res"></div>
 <input type="checkbox" id="auto" checked hidden>
-<div class="row" style="justify-content:center"><button id="save" aria-label="タグを書き込んで保存" style="width:72px;height:40px"></button></div>
 </section>
 </main>
 <div id="toast" role="status"></div>
@@ -229,6 +231,12 @@ $('form').innerHTML=fld('title')+`<div class="two">${fld('artist')}${fld('albuma
 function chips(){
  for(const k of CH)document.querySelector(`.chips[data-k=${k}]`).innerHTML=hist[k].map(v=>`<button class="s" data-k="${k}" data-v="${E(v)}">${E(v)}</button>`).join('');
 }
+let pendBlob=null,artTmp='';
+function showArt(src){const im=$('artimg');if(src){im.src=src;im.hidden=false;$('artplus').hidden=true}else{im.hidden=true;im.removeAttribute('src');$('artplus').hidden=false}}
+function showBlob(b){if(artTmp)URL.revokeObjectURL(artTmp);artTmp=b?URL.createObjectURL(b):'';showArt(artTmp)}
+$('artp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const bm=await createImageBitmap(f),k=Math.min(1,1200/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  pendBlob=await new Promise(r=>c.toBlob(r,'image/jpeg',0.92));pend=null;showBlob(pendBlob)}catch{toast('画像を読み込めませんでした')}};
 let lp=0,lt=0;
 $('form').addEventListener('pointerdown',e=>{const b=e.target.closest('.chips button');if(!b)return;lp=0;clearTimeout(lt);lt=setTimeout(()=>{lp=1;const k=b.dataset.k,v=b.dataset.v;if(confirm('「'+v+'」を履歴から削除しますか？')){hist[k]=hist[k].filter(x=>x!==v);saveHist();chips()}},600)});
 ['pointerup','pointercancel','pointermove'].forEach(t=>$('form').addEventListener(t,()=>clearTimeout(lt)));
@@ -241,7 +249,7 @@ function verUI(){let seen=0;try{seen=+localStorage.getItem('seen')||0}catch{}
  $('ver').hidden=!(/[?&]v=/.test(location.search)||(!seen&&!lib.length&&tabi<0&&!selMode))}
 function tabUI(){verUI();TP.forEach((id,i)=>$(id).hidden=i!==tabi);document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===tabi);b.setAttribute('aria-selected',i===tabi)})}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;tabi=tabi===i?-1:i;if(!$('vedit').hidden)show(false);tabUI()};
-function openEdit(i){bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=false;ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
+function openEdit(i){pendBlob=null;showBlob(lib[i].art||null);bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=false;ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
 
 /* ---------- 取り込み ---------- */
 $('pick').onchange=async e=>{
@@ -266,14 +274,14 @@ $('res').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;con
  if(!$('f_title').readOnly)$('f_title').value=h.trackName;$('f_artist').value=h.artistName;$('f_album').value=h.collectionName||'';
  if(!$('f_albumartist').value)$('f_albumartist').value=h.artistName;
  $('f_date').value=nd((h.releaseDate||'').slice(0,10));
- pend=(h.artworkUrl100||'').replace('100x100bb','600x600bb');toast('候補を反映しました')};
+ pend=(h.artworkUrl100||'').replace('100x100bb','600x600bb');pendBlob=null;showArt(pend);toast('候補を反映しました')};
 
 /* ---------- 保存・書き出し・削除 ---------- */
 $('save').onclick=async()=>{
  if(bulk)return saveBulk();
  const r=ed,t={};F.forEach(([k])=>t[k]=$('f_'+k).value.trim());t.date=nd(t.date);Object.assign(r,t);addHist(t);
  let note='';
- if(pend){try{r.art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
+ if(pendBlob){r.art=pendBlob;pendBlob=null;pend=null}else if(pend){try{r.art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
  let art=null;if(r.art)art={bytes:new Uint8Array(await r.art.arrayBuffer()),flag:r.art.type==='image/png'?14:13};
  try{r.blob=writeTags(await r.blob.arrayBuffer(),t,art);note='m4aにタグを書き込みました'+note}
  catch(x){note='ファイルへの書き込みに失敗: '+x.message+'。アプリ内には保存しました'}
@@ -294,7 +302,7 @@ const stopIfPlaying=ids=>{if(pi>=0&&lib[pi]&&ids.has(lib[pi].id)){au.pause();pi=
 $('sdel').onclick=async()=>{const rs=selRecs();if(!rs.length)return;stopIfPlaying(new Set(rs.map(r=>r.id)));for(const r of rs)await tx('readwrite',s=>s.delete(r.id));sel.clear();await load()};
 $('sdelall').onclick=async()=>{if(!lib.length)return;stopIfPlaying(new Set(lib.map(r=>r.id)));await tx('readwrite',s=>s.clear());sel.clear();await load()};
 function openBulk(){
- const rs=selRecs();if(!rs.length)return;bulk=1;ed=null;pend=null;$('res').innerHTML='';
+ const rs=selRecs();if(!rs.length)return;bulk=1;ed=null;pend=null;pendBlob=null;showBlob(rs.every(r=>r.art)?rs[0].art:null);$('res').innerHTML='';
  const com=k=>{const v=rs.map(r=>k==='date'?nd(r[k]):(r[k]||''));return v.every(x=>x===v[0])?v[0]:''};
  F.forEach(([k])=>$('f_'+k).value=k==='title'?rs[0].title:com(k));
  document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=rs.length>1;
@@ -305,7 +313,7 @@ async function saveBulk(){
  const rs=selRecs(),t={};
  for(const k of['artist','album','albumartist','date']){const x=$('f_'+k).value.trim();if(x)t[k]=k==='date'?nd(x):x}
  let art=null,note='';
- if(pend){try{art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
+ if(pendBlob){art=pendBlob;pendBlob=null;pend=null}else if(pend){try{art=await (await fetch(pend)).blob()}catch{note='(ジャケット取得に失敗)'}pend=null}
  addHist(t);let ok=0,ng=0;
  for(const r of rs){
   Object.assign(r,t);if(rs.length===1&&$('f_title').value.trim())r.title=$('f_title').value.trim();if(art)r.art=art;
