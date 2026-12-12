@@ -102,6 +102,7 @@ textarea{flex:1;width:100%;font:inherit;color:var(--tx);background:var(--bg);bor
 #fhead{display:flex;align-items:center;gap:8px;font-size:18px;min-width:0}
 #fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 li.fo svg{flex:none}
+li.lk svg,#fhead.lk svg{color:#850120}
 li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #fsheet{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 #fsc{width:min(100%,420px);max-height:70vh;overflow:auto;background:#060608;border:1px solid var(--ln);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px}
@@ -116,7 +117,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </head>
 <body>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="ホーム">🍓🫐</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -146,10 +147,10 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
 <button class="tl" data-c="python3 -m pip install --upgrade pip">python3 -m pip install --upgrade pip</button>
 </section>
-<div id="lhead"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
+<div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612130114</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612130131</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -242,12 +243,11 @@ async function load(){
  try{if(!localStorage.getItem('histSeed')&&lib.length){for(const r of [...lib].reverse())for(const k of CH){const x=(r[k]||'').trim();if(x&&!hist[k].includes(x))hist[k].push(x)}saveHist();localStorage.setItem('histSeed','1')}}catch{}
  {let ch=0;const ok=new Set(lib.map(r=>r.id));folders.forEach(f=>{const n=f.ids.filter(x=>ok.has(x));if(n.length!==f.ids.length){f.ids=n;ch=1}});if(ch)saveF()}
  renderList()}
-const LOCK='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 const FOLD='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg>';
 function renderList(){
  const f=folders.find(x=>x.id===cur)||null;if(cur&&!f)cur=null;
  const cnt=x=>x.ids.filter(id=>lib.some(r=>r.id===id)).length;
- let h=f?'':folders.map(x=>`<li data-f="${x.id}" class="fo">${selMode?`<span class="cb${sel.has('f:'+x.id)?' on':''}"></span>`:''}${x.locked?LOCK:FOLD}<div class="t"><b>${E(x.name)}</b><span>${cnt(x)}曲</span></div>${selMode?'':`<button data-fe="${x.id}" aria-label="名前を変更"></button>`}</li>`).join('');
+ let h=f?'':folders.map(x=>`<li data-f="${x.id}" class="fo${x.locked?' lk':''}">${selMode?`<span class="cb${sel.has('f:'+x.id)?' on':''}"></span>`:''}${FOLD}<div class="t"><b>${E(x.name)}</b><span>${cnt(x)}曲</span></div>${selMode?'':`<button data-fe="${x.id}" aria-label="名前を変更"></button>`}</li>`).join('');
  h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
  $('list').innerHTML=h;
  selUI();verUI();
@@ -339,9 +339,9 @@ function selUI(){
  $('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);
  $('selcnt').textContent=sel.size+(ns?'件を選択':'曲を選択');
  $('sdel').disabled=!sel.size;
- $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=f&&f.locked?LOCK:FOLD;
+ $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=FOLD;$('fhead').classList.toggle('lk',!!(f&&f.locked));
  $('sedit').disabled=!selRecs().length;$('sfold').disabled=!selRecs().length;$('sundo').disabled=!undo;
- $('newf').hidden=!!f;$('fhead').hidden=!f;$('fname').textContent=f?f.name:'';
+ $('newf').hidden=!!f;$('lhead').hidden=!f;$('fhead').hidden=!f;$('fname').textContent=f?f.name:'';
 }
 $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
@@ -387,8 +387,8 @@ $('list').addEventListener('pointerdown',e=>{flp=0;clearTimeout(flt);const li=e.
 ['pointerup','pointercancel'].forEach(t=>$('list').addEventListener(t,()=>clearTimeout(flt)));
 $('list').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-fx,e.clientY-fy)>10)clearTimeout(flt)});
 $('list').addEventListener('contextmenu',e=>{if(e.target.closest('li.fo'))e.preventDefault()});
-const newFolder=n=>{const f={id:'k'+Date.now().toString(36)+(Math.random()*1e4|0),name:n,ids:[]};folders.push(f);saveF();return f};
-$('newf').onclick=()=>{const n=(prompt('フォルダ名')||'').trim();if(n){newFolder(n);renderList()}};
+const newFolder=n=>{const f={id:'k'+Date.now().toString(36)+(Math.random()*1e4|0),name:n,ids:[],locked:true};folders.push(f);saveF();return f};
+$('newf').onclick=()=>{if(!$('vedit').hidden)show(false);const n=(prompt('フォルダ名')||'').trim();if(n){newFolder(n);renderList()}};
 function renameFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const n=(prompt('フォルダ名',f.name)||'').trim();if(n){f.name=n;saveF();renderList()}}
 $('sfold').onclick=()=>{if(!selRecs().length)return;$('fsc').innerHTML=folders.map(f=>`<button class="s" data-pf="${f.id}">${E(f.name)}</button>`).join('')+'<button class="s" data-pf="new">+ 新規フォルダ</button>';$('fsheet').hidden=false};
 $('fsheet').onclick=e=>{
