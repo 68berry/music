@@ -12,7 +12,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
-header{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--bg);opacity:1;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;-webkit-font-smoothing:antialiased}
+header{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);opacity:1;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;-webkit-font-smoothing:antialiased}
 h1{font-size:20px;margin:0;font-weight:400}
 .btn,button{font:inherit;color:#fff;background:var(--ac);border:0;border-radius:10px;padding:8px 14px;min-height:40px}
 button.s{background:var(--sf);color:var(--tx);border:1px solid var(--ln)}
@@ -46,7 +46,7 @@ label.f{display:block;color:var(--sb);font-size:13px;margin-top:10px}
 .res{display:flex;gap:10px;width:100%;text-align:left;background:var(--sf);color:var(--tx);border:1px solid var(--ln);margin-top:6px;padding:6px}
 .res img{width:48px;height:48px;border-radius:6px}
 .res small{display:block;color:var(--sb)}
-footer{background:#850120;border-top:0;padding:8px 16px calc(8px + env(safe-area-inset-bottom))}
+footer{background:#850120;border-top:0;padding:8px 16px}
 .pl{display:flex;align-items:center;gap:10px}
 .pl img{width:44px;height:44px;border-radius:6px;background:var(--bg);object-fit:cover}
 .pl .t{flex:1;min-width:0}
@@ -54,7 +54,7 @@ footer{background:#850120;border-top:0;padding:8px 16px calc(8px + env(safe-area
 .pl span{color:#e8d2d8;font-size:13px}
 .pl button{flex:none;display:flex;align-items:center;justify-content:center;padding:0;width:44px;height:44px;min-height:0;background:transparent;color:#fff;border:1px solid #fff;border-radius:10px}
 .pl svg{display:block;width:24px;height:24px;fill:currentColor}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(90px + env(safe-area-inset-bottom));background:#850120;color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:9}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(150px + env(safe-area-inset-bottom));background:#850120;color:#fff;padding:10px 14px;border-radius:10px;display:none;z-index:9}
 #vpl{position:fixed;inset:0;z-index:5;background:var(--cr);color:var(--ink);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #vpl .tx{padding:14px 10px 8px;font-size:26px;line-height:1.25;font-weight:400}
 #vpl .tx div{overflow-wrap:anywhere}
@@ -117,8 +117,6 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
-<header><h1 style="flex:none"><button class="hb" id="home" aria-label="戻る・更新">🌱</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -151,7 +149,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612140130</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612150131</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -165,6 +163,8 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="fsheet" hidden><div id="fsc"></div></div>
 <div id="toast" role="status"></div>
 <footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg></button></div></footer>
+<header><h1 style="flex:none"><button class="hb" id="home" aria-label="戻る・更新">🌱</button></h1>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
 <section id="vpl" hidden>
 <div style="padding:4px 6px 0"><button class="hb" id="vhome" aria-label="ホームへ">🌱</button></div>
 <div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
@@ -348,7 +348,7 @@ $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
 $('sedit').onclick=()=>openBulk();
 const rmFromFolders=ids=>{folders.forEach(f=>f.ids=f.ids.filter(x=>!ids.has(x)));saveF()};
-const stopIfPlaying=ids=>{if(pid!=null&&ids.has(pid)){au.pause();pid=null;ord=[];openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true}};
+const stopIfPlaying=ids=>{if(pid!=null&&ids.has(pid)){au.pause();pid=null;ord=[];openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true;homeUI()}};
 const cp=x=>JSON.parse(JSON.stringify(x));
 const refs=id=>folders.filter(f=>f.ids.includes(id)).length;
 async function rootDelete(rs,fs){
@@ -440,7 +440,7 @@ function play(i,open){
  if(artUrl)URL.revokeObjectURL(artUrl);artUrl=r.art?URL.createObjectURL(r.art):'';
  $('pt').textContent=r.title;$('pr').textContent=r.artist||'';
  $('v1').textContent=r.title;$('v2').textContent=r.artist||'';$('v3').textContent=r.album||'';
- for(const id of['pa','vart']){$(id).src=artUrl;$(id).hidden=!artUrl}
+ for(const id of['pa','vart']){$(id).src=artUrl;$(id).hidden=!artUrl}homeUI();
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:r.title,artist:r.artist||'',album:r.album||'',artwork:artUrl?[{src:artUrl,sizes:'600x600',type:r.art.type||'image/jpeg'}]:[]});
  renderList();if(open)openPl(true);
 }
@@ -462,7 +462,8 @@ tg('vs',()=>{sh=!sh;buildOrd();return sh});tg('vr',()=>rp=!rp);tg('v1r',()=>au.l
 $('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
 const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}au.paused?au.play():au.pause()};
 $('bt').onclick=pp;$('vt').onclick=pp;
-$('mini').onclick=$('pa').onclick=()=>{if(ci()>=0)openPl(true)};
+const homeUI=()=>{$('home').parentElement.hidden=!$('pa').hidden};
+$('mini').onclick=()=>{if(ci()>=0)openPl(true)};$('pa').onclick=()=>goHome();
 au.onended=()=>{const id=nextId(false);if(id!=null)playId(id)};
 au.onplay=au.onpause=()=>{$('ic').innerHTML=au.paused?'<path d="M7 4v16l12-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
 au.ontimeupdate=()=>{if(au.duration)$('vsk').value=au.currentTime/au.duration};
