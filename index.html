@@ -143,6 +143,8 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
+<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><input id="bkin" type="file" hidden></div>
+<p class="hint" id="bkinfo" style="text-align:center;min-height:18px"></p>
 <button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
 <button class="tl" data-c="python3 -m pip install --upgrade pip">python3 -m pip install --upgrade pip</button>
@@ -150,7 +152,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612151205</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612151730</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -434,7 +436,7 @@ let sh=0,rp=0,r1=0;
 const openPl=v=>{$('vpl').hidden=!v};
 function play(i,open){
  const r=lib[i];if(!r)return;pid=r.id;if(!ord.includes(pid))buildOrd();
- if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(()=>{});
+ if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(e=>{if(e&&e.name==='NotAllowedError')return;setTimeout(()=>au.play().catch(()=>{}),500)});
  if(artUrl)URL.revokeObjectURL(artUrl);artUrl=r.art?URL.createObjectURL(r.art):'';
  $('pt').textContent=r.title;$('pr').textContent=r.artist||'';
  $('v1').textContent=r.title;$('v2').textContent=r.artist||'';$('v3').textContent=r.album||'';
@@ -460,9 +462,10 @@ tg('vs',()=>{sh=!sh;buildOrd();return sh});tg('vr',()=>rp=!rp);tg('v1r',()=>au.l
 $('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
 const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}au.paused?au.play():au.pause()};
 $('bt').onclick=pp;$('vt').onclick=pp;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pid!=null)renderList()});
 $('mini').onclick=$('pa').onclick=()=>{if(ci()>=0)openPl(true)};
 au.onended=()=>{const id=nextId(false);if(id!=null)playId(id)};
-au.onplay=au.onpause=()=>{$('ic').innerHTML=au.paused?'<path d="M7 4v16l12-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
+au.onplay=au.onpause=()=>{try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=au.paused?'paused':'playing'}catch{}$('ic').innerHTML=au.paused?'<path d="M7 4v16l12-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
 au.ontimeupdate=()=>{if(au.duration)$('vsk').value=au.currentTime/au.duration};
 $('vsk').oninput=e=>{if(au.duration)au.currentTime=e.target.value*au.duration};
 if('mediaSession' in navigator){const m=navigator.mediaSession;
@@ -491,6 +494,64 @@ function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find
 /* ---------- ジャケット取得 ---------- */
 
 /* ---------- 🌱: どの画面からでも戻る。ホームではリロード ---------- */
+
+/* ---------- バックアップ(書き出し/取り込み) ---------- */
+/* 形式: "M4ABK1\n" + 4byte(目録の長さ) + 目録JSON + 曲・アートの本体を連結 */
+const BK_MAGIC='M4ABK1\n';
+const bkStamp=()=>{const d=new Date(Date.now()+9*36e5),p=n=>String(n).padStart(2,'0');return p(d.getUTCFullYear()%100)+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'-'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())};
+async function bkBuild(){
+ const parts=[],items=[];let off=0;
+ for(const r of lib){const {blob,art,...meta}=r;if(!blob)continue;
+  const it={meta,a:[off,blob.size,blob.type||'audio/mp4']};parts.push(blob);off+=blob.size;
+  if(art){it.r=[off,art.size,art.type||'image/jpeg'];parts.push(art);off+=art.size}
+  items.push(it)}
+ const man=new TextEncoder().encode(JSON.stringify({v:1,items,folders,hroot:[...hroot],hist}));
+ const head=new Uint8Array(4);new DataView(head.buffer).setUint32(0,man.length);
+ return new Blob([BK_MAGIC,head,man,...parts],{type:'application/octet-stream'});
+}
+async function bkSave(blob,name){
+ const f=new File([blob],name,{type:'application/octet-stream'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return false}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true;
+}
+async function bkImport(f){
+ if(await f.slice(0,BK_MAGIC.length).text()!==BK_MAGIC)throw new Error('バックアップファイルではありません');
+ const ml=new DataView(await f.slice(BK_MAGIC.length,BK_MAGIC.length+4).arrayBuffer()).getUint32(0),base=BK_MAGIC.length+4+ml;
+ const man=JSON.parse(await f.slice(BK_MAGIC.length+4,base).text());
+ const all=await tx('readonly',s=>s.getAll());
+ const keyOf=(r,n)=>[r.fname,r.title,r.artist,r.album,n].join('\u0001');
+ const have=new Map(all.map(r=>[keyOf(r,r.blob?r.blob.size:0),r.id]));
+ const map=new Map();let add=0,dup=0;
+ for(const it of man.items||[]){const m0=it.meta,a=it.a,k=keyOf(m0,a[1]);
+  if(have.has(k)){map.set(m0.id,have.get(k));dup++;continue}
+  const rec={...m0};delete rec.id;
+  rec.blob=f.slice(base+a[0],base+a[0]+a[1],a[2]);
+  if(it.r)rec.art=f.slice(base+it.r[0],base+it.r[0]+it.r[1],it.r[2]);
+  const id=await tx('readwrite',s=>s.put(rec));map.set(m0.id,id);have.set(k,id);add++}
+ let nf=0;
+ for(const bf of man.folders||[]){const ids=(bf.ids||[]).map(i=>map.get(i)).filter(x=>x!=null),ex=folders.find(x=>x.id===bf.id);
+  if(ex){for(const i of ids)if(!ex.ids.includes(i))ex.ids.push(i)}else{folders.push({...bf,ids});nf++}}
+ saveF();
+ for(const i of man.hroot||[]){const n=map.get(i);if(n!=null)hroot.add(n)}saveH();
+ for(const k of CH)for(const v of (man.hist&&man.hist[k])||[])if(!hist[k].includes(v))hist[k].push(v);
+ saveHist();
+ await load();
+ return {add,dup,nf};
+}
+let bkBlob=null,bkName='';
+$('bkout').onclick=async()=>{const b=$('bkout');
+ if(bkBlob){if(await bkSave(bkBlob,bkName)){bkBlob=null;b.textContent='書き出し';$('bkinfo').textContent=''}return}
+ b.disabled=true;b.textContent='作成中…';
+ try{bkBlob=await bkBuild();bkName=bkStamp()+'.m4abk';b.textContent='保存 '+(bkBlob.size/1048576).toFixed(1)+'MB';$('bkinfo').textContent='もう一度タップして保存先を選ぶ'}
+ catch(e){bkBlob=null;b.textContent='書き出し';toast('書き出せませんでした: '+e.message)}
+ b.disabled=false};
+$('bkin2').onclick=()=>$('bkin').click();
+$('bkin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ const b=$('bkin2');b.disabled=true;b.textContent='取り込み中…';
+ try{const r=await bkImport(f);toast('取り込み完了: 曲'+r.add+'件追加'+(r.dup?'(重複'+r.dup+'件は除外)':'')+(r.nf?'・フォルダ'+r.nf+'件':''))}
+ catch(err){toast('取り込めませんでした: '+err.message)}
+ b.disabled=false;b.textContent='取り込み'};
+
 const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else if(cur){cur=null;sel.clear();renderList()}else location.reload()};
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
 $('home').onclick=goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
