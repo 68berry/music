@@ -8,10 +8,13 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>🌱</title>
 <style>
-:root{--topcut:20px;--bg:#060608;--sf:#060608;--ln:#48484a;--tx:#fff;--sb:#98989d;--ac:#850120;--hi:#fff;--cr:#850120;--ink:#060608;color-scheme:dark}
+:root{--frame:transparent;--topcut:20px;--bg:#060608;--sf:#060608;--ln:#48484a;--tx:#fff;--sb:#98989d;--ac:#850120;--hi:#fff;--cr:#850120;--ink:#060608;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + var(--topcut))}
+/* アイコンの外枠・内枠(--frameで一括。#fffに戻すと元の白枠) */
+.hb,#selbtn,#selbtn.on,.pb,#newf,.pl button{border-color:var(--frame)!important}
+.jmp{position:fixed;left:50%;transform:translateX(-50%);z-index:3;width:72px;height:40px;min-height:0;padding:0;background:transparent;border:0;color:#850120;font-size:26px;line-height:1;text-shadow:0 0 6px #060608,0 0 2px #060608}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top) + var(--topcut));background:#060608;z-index:4;pointer-events:none}
 header{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--bg);opacity:1;filter:none;-webkit-backdrop-filter:none;backdrop-filter:none;-webkit-mask-image:none;mask-image:none;-webkit-font-smoothing:antialiased}
 h1{font-size:20px;margin:0;font-weight:400}
@@ -143,7 +146,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
-<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><input id="bkin" type="file" hidden></div>
+<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><input id="bkin" type="file" multiple hidden></div>
 <p class="hint" id="bkinfo" style="text-align:center;min-height:18px"></p>
 <button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
@@ -152,7 +155,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612160311</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612161738</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -167,7 +170,8 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="toast" role="status"></div>
 <footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg></button></div></footer>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="戻る・更新">🌱</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
+<button id="jtop" class="jmp" aria-label="先頭へ" hidden>▲</button><button id="jbot" class="jmp" aria-label="最後へ" hidden>▼</button>
 <section id="vpl" hidden>
 <div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
 <div id="art"><img id="vart" alt="" hidden></div>
@@ -281,9 +285,13 @@ $('form').addEventListener('pointerdown',e=>{const b=e.target.closest('.chips bu
 ['pointerup','pointercancel','pointermove'].forEach(t=>$('form').addEventListener(t,()=>clearTimeout(lt)));
 $('form').addEventListener('contextmenu',e=>{if(e.target.closest('.chips button'))e.preventDefault()});
 $('form').onclick=e=>{const b=e.target.closest('.chips button');if(!b)return;if(lp){lp=0;return}$('f_'+b.dataset.k).value=b.dataset.v};
-function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;if(edit)scrollTo(0,0)}
+function show(edit){$('vlib').hidden=edit;$('vedit').hidden=!edit;jumpUI();if(edit)scrollTo(0,0)}
 const TP=['tp0','tp1','tp2','tp3','tp4','tp5'];let tabi=-1;
-function verUI(){$('ver').hidden=!(!cur&&tabi<0)}
+function jumpUI(){const m=document.querySelector('main'),t=$('jtop'),d=$('jbot');
+ const on=tabi<0&&$('vedit').hidden&&$('vpl').hidden&&m.scrollHeight>m.clientHeight+60;
+ if(on){const r=m.getBoundingClientRect();t.style.top=(r.top+6)+'px';d.style.bottom=(document.documentElement.clientHeight-r.bottom+6)+'px'}
+ t.hidden=d.hidden=!on}
+function verUI(){$('ver').hidden=!(!cur&&tabi<0);jumpUI()}
 function tabUI(){verUI();TP.forEach((id,i)=>$(id).hidden=i!==tabi);document.querySelectorAll('#tabs button').forEach((b,i)=>{b.classList.toggle('on',i===tabi);b.setAttribute('aria-selected',i===tabi)})}
 $('tabs').onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;const i=+b.dataset.t;tabi=tabi===i?-1:i;if(!$('vedit').hidden)show(false);tabUI()};
 function openEdit(i){pendBlob=null;showBlob(lib[i].art||null);bulk=0;$('binfo').hidden=true;document.querySelector('label[for=f_title]').textContent='曲名';$('f_title').readOnly=false;ed=lib[i];pend=null;$('res').innerHTML='';F.forEach(([k])=>$('f_'+k).value=k==='date'?nd(ed[k]):(ed[k]||''));chips();show(true)}
@@ -434,7 +442,7 @@ async function exportMany(rs){
 /* ---------- 再生(ロック画面対応) ---------- */
 const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',pause:'<path d="M7 5v14M17 5v14"/>'};
 let sh=0,rp=0,r1=0;
-const openPl=v=>{$('vpl').hidden=!v};
+const openPl=v=>{$('vpl').hidden=!v;jumpUI()};
 function play(i,open){
  const r=lib[i];if(!r)return;pid=r.id;if(!ord.includes(pid))buildOrd();
  if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(e=>{if(e&&e.name==='NotAllowedError')return;setTimeout(()=>au.play().catch(()=>{}),500)});
@@ -500,9 +508,10 @@ function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find
 /* 形式: "M4ABK1\n" + 4byte(目録の長さ) + 目録JSON + 曲・アートの本体を連結 */
 const BK_MAGIC='M4ABK1\n';
 const bkStamp=()=>{const d=new Date(Date.now()+9*36e5),p=n=>String(n).padStart(2,'0');return p(d.getUTCFullYear()%100)+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'-'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())};
-async function bkBuild(){
+let BK_PART=150*1048576;/* 1ファイルの上限(約150MB)。大きいとiOSが共有時にメモリ不足で落ちる */
+function bkPack(g){
  const parts=[],items=[];let off=0;
- for(const r of lib){const {blob,art,...meta}=r;if(!blob)continue;
+ for(const r of g){const {blob,art,...meta}=r;
   const it={meta,a:[off,blob.size,blob.type||'audio/mp4']};parts.push(blob);off+=blob.size;
   if(art){it.r=[off,art.size,art.type||'image/jpeg'];parts.push(art);off+=art.size}
   items.push(it)}
@@ -510,12 +519,21 @@ async function bkBuild(){
  const head=new Uint8Array(4);new DataView(head.buffer).setUint32(0,man.length);
  return new Blob([BK_MAGIC,head,man,...parts],{type:'application/octet-stream'});
 }
+function bkBuildParts(){
+ const groups=[];let g=[],sz=0;
+ for(const r of lib){if(!r.blob)continue;const n=r.blob.size+(r.art?r.art.size:0);
+  if(g.length&&sz+n>BK_PART){groups.push(g);g=[];sz=0}
+  g.push(r);sz+=n}
+ if(g.length||!groups.length)groups.push(g);
+ const st=bkStamp(),N=groups.length,pd=n=>String(n).padStart(2,'0');
+ return groups.map((g,i)=>({name:st+(N>1?'_'+pd(i+1)+'of'+pd(N):'')+'.m4abk',blob:bkPack(g)}));
+}
 async function bkSave(blob,name){
  const f=new File([blob],name,{type:'application/octet-stream'});
  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return false}}
  const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true;
 }
-async function bkImport(f){
+async function bkImport(f,reload=true){
  if(await f.slice(0,BK_MAGIC.length).text()!==BK_MAGIC)throw new Error('バックアップファイルではありません');
  const ml=new DataView(await f.slice(BK_MAGIC.length,BK_MAGIC.length+4).arrayBuffer()).getUint32(0),base=BK_MAGIC.length+4+ml;
  const man=JSON.parse(await f.slice(BK_MAGIC.length+4,base).text());
@@ -536,23 +554,34 @@ async function bkImport(f){
  for(const i of man.hroot||[]){const n=map.get(i);if(n!=null)hroot.add(n)}saveH();
  for(const k of CH)for(const v of (man.hist&&man.hist[k])||[])if(!hist[k].includes(v))hist[k].push(v);
  saveHist();
- await load();
+ if(reload)await load();
  return {add,dup,nf};
 }
-let bkBlob=null,bkName='';
+let bkParts=null,bkIdx=0;
+function bkLabel(){const pt=bkParts[bkIdx],N=bkParts.length;$('bkout').textContent='保存 '+(bkIdx+1)+'/'+N;
+ $('bkinfo').textContent=(pt.blob.size/1048576).toFixed(0)+'MB・タップして保存先を選ぶ'+(N>1?'(全'+N+'ファイルを1つずつ保存)':'')}
 $('bkout').onclick=async()=>{const b=$('bkout');
- if(bkBlob){if(await bkSave(bkBlob,bkName)){bkBlob=null;b.textContent='書き出し';$('bkinfo').textContent=''}return}
- b.disabled=true;b.textContent='作成中…';
- try{bkBlob=await bkBuild();bkName=bkStamp()+'.m4abk';b.textContent='保存 '+(bkBlob.size/1048576).toFixed(1)+'MB';$('bkinfo').textContent='もう一度タップして保存先を選ぶ'}
- catch(e){bkBlob=null;b.textContent='書き出し';toast('書き出せませんでした: '+e.message)}
+ if(bkParts){const pt=bkParts[bkIdx];
+  if(await bkSave(pt.blob,pt.name)){bkIdx++;
+   if(bkIdx>=bkParts.length){toast('書き出し完了('+bkParts.length+'ファイル)');bkParts=null;b.textContent='書き出し';$('bkinfo').textContent=''}
+   else bkLabel()}
+  return}
+ b.disabled=true;b.textContent='準備中…';
+ try{bkParts=bkBuildParts();bkIdx=0;bkLabel()}
+ catch(e){bkParts=null;b.textContent='書き出し';toast('書き出せませんでした: '+e.message)}
  b.disabled=false};
 $('bkin2').onclick=()=>$('bkin').click();
-$('bkin').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- const b=$('bkin2');b.disabled=true;b.textContent='取り込み中…';
- try{const r=await bkImport(f);toast('取り込み完了: 曲'+r.add+'件追加'+(r.dup?'(重複'+r.dup+'件は除外)':'')+(r.nf?'・フォルダ'+r.nf+'件':''))}
- catch(err){toast('取り込めませんでした: '+err.message)}
+$('bkin').onchange=async e=>{const fs=[...e.target.files].sort((a,c)=>a.name.localeCompare(c.name));e.target.value='';if(!fs.length)return;
+ const b=$('bkin2');b.disabled=true;let add=0,dup=0,nf=0,ok=0;
+ try{for(let k=0;k<fs.length;k++){b.textContent='取り込み中 '+(k+1)+'/'+fs.length;const r=await bkImport(fs[k],k===fs.length-1);add+=r.add;dup+=r.dup;nf+=r.nf;ok++}
+  toast('取り込み完了: 曲'+add+'件追加'+(dup?'(重複'+dup+'件は除外)':'')+(nf?'・フォルダ'+nf+'件':'')+(fs.length>1?'('+fs.length+'ファイル)':''))}
+ catch(err){try{await load()}catch{}toast('取り込めませんでした('+(ok+1)+'/'+fs.length+'ファイル目): '+err.message)}
  b.disabled=false;b.textContent='取り込み'};
 
+$('jtop').onclick=()=>document.querySelector('main').scrollTo({top:0,behavior:'smooth'});
+$('jbot').onclick=()=>{const m=document.querySelector('main');m.scrollTo({top:m.scrollHeight,behavior:'smooth'})};
+try{const ro=new ResizeObserver(jumpUI);ro.observe(document.querySelector('main'));ro.observe($('list'))}catch{}
+addEventListener('resize',jumpUI);
 const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else if(cur){cur=null;sel.clear();renderList()}else location.reload()};
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
 $('home').onclick=goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
