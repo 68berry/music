@@ -2,14 +2,14 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="🌱">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>🌱</title>
 <style>
 :root{--frame:transparent;--topcut:20px;--bg:#060608;--sf:#060608;--ln:#48484a;--tx:#fff;--sb:#98989d;--ac:#850120;--hi:#fff;--cr:#850120;--ink:#060608;color-scheme:dark}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 body{background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans",sans-serif;display:flex;flex-direction:column;padding-top:calc(env(safe-area-inset-top) + var(--topcut))}
 /* アイコンの外枠・内枠(--frameで一括。#fffに戻すと元の白枠) */
@@ -146,7 +146,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
-<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><input id="bkin" type="file" multiple hidden></div>
+<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><button id="bkfiles" class="s" aria-label="ファイルアプリを開く" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><input id="bkin" type="file" multiple hidden></div>
 <p class="hint" id="bkinfo" style="text-align:center;min-height:18px"></p>
 <button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
@@ -155,7 +155,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612161738</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612191530</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -570,6 +570,15 @@ $('bkout').onclick=async()=>{const b=$('bkout');
  try{bkParts=bkBuildParts();bkIdx=0;bkLabel()}
  catch(e){bkParts=null;b.textContent='書き出し';toast('書き出せませんでした: '+e.message)}
  b.disabled=false};
+/* ファイルアプリを開く(📁): 長押しで開く場所のパスを登録(空欄で初期位置) */
+const filesURL=()=>{let p='';try{p=(localStorage.getItem('fpath')||'').trim()}catch{}
+ if(p&&p[0]!=='/')p='/'+p;return 'shareddocuments://'+encodeURI(p)};
+(()=>{const b=$('bkfiles');let t=0,lp=0;
+ b.addEventListener('pointerdown',()=>{lp=0;clearTimeout(t);t=setTimeout(()=>{lp=1;let cur='';try{cur=localStorage.getItem('fpath')||''}catch{}
+  const v=prompt('ファイルアプリで開くフォルダのパス\n(a-Shellで pickFolder のあと pwd で確認。空欄で初期位置)',cur);
+  if(v!==null)try{localStorage.setItem('fpath',v.trim())}catch{}},700)});
+ for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(t));
+ b.onclick=()=>{if(lp){lp=0;return}const a=document.createElement('a');a.href=filesURL();document.body.appendChild(a);a.click();a.remove()}})();
 $('bkin2').onclick=()=>$('bkin').click();
 $('bkin').onchange=async e=>{const fs=[...e.target.files].sort((a,c)=>a.name.localeCompare(c.name));e.target.value='';if(!fs.length)return;
  const b=$('bkin2');b.disabled=true;let add=0,dup=0,nf=0,ok=0;
