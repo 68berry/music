@@ -118,6 +118,16 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #selbar{gap:6px}
 #selbar button{font-size:14px;padding:6px 7px;min-height:40px}
 [hidden]{display:none!important}
+
+/* 端末別表示: iPhoneは再生のみ、iPadは全タブ一画面 */
+body.iphone #tabs,body.iphone .tp,body.iphone #vedit,body.iphone li button[data-e],body.iphone #sedit{display:none!important}
+body.ipad footer,body.ipad #vpl,body.ipad #tabs,body.ipad #bklout,body.ipad #bklin{display:none!important}
+body.ipad #vlib{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
+body.ipad .tp{display:block!important;margin-bottom:0;min-width:0}
+body.ipad #lhead,body.ipad #selbar,body.ipad #list,body.ipad #ver{grid-column:1/-1}
+body.ipad #list{columns:2;column-gap:32px}
+body.ipad #list li{break-inside:avoid}
+body.ipad .tb{width:100%;height:auto;aspect-ratio:1}
 </style>
 </head>
 <body>
@@ -146,7 +156,8 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <input id="xurl" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp5" hidden>
-<div class="row" style="justify-content:center;margin-top:0"><button id="bkout" class="s">書き出し</button><button id="bkin2" class="s">取り込み</button><button id="bkfiles" class="s" aria-label="ファイルアプリを開く" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><input id="bkin" type="file" multiple hidden></div>
+<div class="row" style="justify-content:center;margin-top:0"><button id="bkfiles" class="s" aria-label="ファイルアプリを開く" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button></div>
+<div class="row" style="justify-content:center;margin-top:6px"><button id="bklout" class="s">端末に保存</button><button id="bklin" class="s">端末から復元</button></div>
 <p class="hint" id="bkinfo" style="text-align:center;min-height:18px"></p>
 <button class="tl" data-c="rm -rf ~/Documents/.Trash/*">rm -rf ~/Documents/.Trash/*</button>
 <button class="tl" data-c="pip install -U yt-dlp">pip install -U yt-dlp</button>
@@ -155,7 +166,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612221008</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261222-1800 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -170,7 +181,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="toast" role="status"></div>
 <footer><div class="pl"><img id="pa" alt="" hidden><div class="t" id="mini"><b id="pt"></b><span id="pr"></span></div><button id="bt" aria-label="再生・一時停止"><svg id="ic" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></svg></button></div></footer>
 <header><h1 style="flex:none"><button class="hb" id="home" aria-label="戻る・更新">🌱</button></h1>
-<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" accept="audio/mp4,audio/x-m4a,.m4a,.M4A" multiple hidden></header>
+<nav id="tabs" role="tablist" aria-label="メニュー"><button role="tab" data-t="0" aria-selected="false">m4a</button><button role="tab" data-t="1" aria-selected="false">→m4a</button><button role="tab" data-t="2" aria-selected="false">mp4</button><button role="tab" data-t="3" aria-selected="false">○°</button><button role="tab" data-t="4" aria-selected="false">URL</button><button role="tab" data-t="5" aria-selected="false">tool</button></nav><div style="display:flex;gap:6px;align-items:center;flex:none"><button id="newf" class="s" aria-label="フォルダを作る"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/><path d="M12 11v5M9.5 13.5h5"/></svg></button><button id="selbtn" aria-label="選択" aria-pressed="false"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2.4"/></svg></button><label class="btn pb" for="pick" aria-label="取り込み"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label></div><input id="pick" type="file" multiple hidden></header>
 <button id="jtop" class="jmp" aria-label="先頭へ" hidden>▲</button><button id="jbot" class="jmp" aria-label="最後へ" hidden>▼</button>
 <section id="vpl" hidden>
 <div class="tx"><div id="v1"></div><div id="v2"></div><div id="v3"></div></div>
@@ -188,6 +199,9 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <audio id="au" playsinline></audio>
 <script>
 const $=id=>document.getElementById(id);
+const MODE=(innerWidth>=1024&&navigator.maxTouchPoints>1)?'ipad':(innerWidth<600?'iphone':'');
+if(MODE)document.body.classList.add(MODE);
+if(MODE==='iphone'){const o=$('bklout'),i=$('bklin');o.textContent='EXPORT';i.textContent='IMPORT';$('selbar').append(o,i)}
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isId=x=>/^[\w-]{11}$/.test(x)&&(/[\d_-]/.test(x)||(/[a-z]/.test(x.slice(1))&&/[A-Z]/.test(x.slice(1))));
 const cleanTitle=t=>{const c=String(t||'').replace(/\s*\[([\w-]{11})\]\s*$/,(m,id)=>isId(id)?'':m).trim();return c||t};
@@ -267,7 +281,7 @@ $('list').onclick=e=>{
  if(li.dataset.f){if(selMode){const k='f:'+li.dataset.f;sel.has(k)?sel.delete(k):sel.add(k);return renderList()}cur=li.dataset.f;sel.clear();try{history.pushState({fo:1},'')}catch{}return renderList()}
  const r=lib[+li.dataset.i];
  if(selMode){sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}
- qids=viewIdx().map(i=>lib[i].id);pid=r.id;buildOrd();play(+li.dataset.i,true)};
+ if(MODE==='ipad')return openEdit(+li.dataset.i);qids=viewIdx().map(i=>lib[i].id);pid=r.id;buildOrd();play(+li.dataset.i,true)};
 
 const FN=Object.fromEntries(F),fld=k=>`<div class="fld"><label class="f" for="f_${k}">${FN[k]}</label><input id="f_${k}" autocomplete="off" autocapitalize="off">${CH.includes(k)?`<div class="chips" data-k="${k}"></div>`:''}</div>`;
 $('form').innerHTML=fld('title')+`<div class="two">${fld('artist')}${fld('albumartist')}</div>`+fld('album')+fld('date');
@@ -299,11 +313,17 @@ function openEdit(i){pendBlob=null;showBlob(lib[i].art||null);bulk=0;$('binfo').
 /* ---------- 取り込み ---------- */
 document.querySelector('header label[for="pick"]').addEventListener('click',()=>{if(tabi>=0){tabi=-1;tabUI()}});
 $('pick').onchange=async e=>{askPersist();
- const fs=[...e.target.files];let last=-1;
- for(const f of fs){const buf=await f.arrayBuffer(),t=readTags(buf);
-  const rec={fname:f.name,title:cleanTitle(t.title||f.name.replace(/\.[^.]+$/,'')),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
-  rec.id=await tx('readwrite',s=>s.put(rec));last=rec.id;{const F0=curFolder();if(F0){F0.ids.push(rec.id);saveF()}}}
- e.target.value='';await load();
+ const fs=[...e.target.files];e.target.value='';let added=0,skipped=0;
+ try{
+  for(const f of fs){
+   if(!/\.m4a$/i.test(f.name)){skipped++;continue}
+   const buf=await f.arrayBuffer(),t=readTags(buf);
+   const rec={fname:f.name,title:cleanTitle(t.title||f.name.replace(/\.[^.]+$/,'')),artist:t.artist||'',album:t.album||'',albumartist:t.albumartist||'',date:t.date||'',blob:new Blob([buf],{type:'audio/mp4'}),art:getCover(buf),done:0};
+   rec.id=await tx('readwrite',s=>s.put(rec));added++;{const F0=curFolder();if(F0){F0.ids.push(rec.id);saveF()}}
+  }
+  await load();
+  toast(added?added+'曲を追加しました'+(skipped?'（m4a以外'+skipped+'件は除外）':''):'m4aファイルが選ばれていません');
+ }catch(x){try{await load()}catch{}toast('追加できませんでした: '+(x&&x.message?x.message:x))}
 };
 
 /* ---------- iTunes検索(リリース日・ジャケット) ---------- */
@@ -441,17 +461,19 @@ async function exportMany(rs){
 
 /* ---------- 再生(ロック画面対応) ---------- */
 const IC={play:'<path d="M7 4.5v15l12-7.5z"/>',pause:'<path d="M7 5v14M17 5v14"/>'};
-let sh=0,rp=0,r1=0;
+let sh=0,rp=0,r1=0,wantPlay=0;
 const openPl=v=>{$('vpl').hidden=!v;jumpUI()};
-function play(i,open){
- const r=lib[i];if(!r)return;pid=r.id;if(!ord.includes(pid))buildOrd();
+let lastSave=0,pendingSeek=0,offsetBase=0,trimmed=0,restoring=0;
+const saveState=fin=>{try{if(pid==null)return;const st=JSON.stringify({pid,t:restoring?pendingSeek:(offsetBase+(au.currentTime||0)),want:(wantPlay&&!au.paused)?1:0,ord,sh,rp,at:Date.now()});localStorage.setItem('playState',st);fetch('/state',{method:'POST',body:st,cache:'no-store',keepalive:!!fin}).catch(()=>{})}catch{}};
+function play(i,open,keep){
+ const r=lib[i];if(!r)return;wantPlay=1;offsetBase=0;trimmed=0;if(!keep)pendingSeek=0;pid=r.id;if(!ord.includes(pid))buildOrd();
  if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(e=>{if(e&&e.name==='NotAllowedError')return;setTimeout(()=>au.play().catch(()=>{}),500)});
  if(artUrl)URL.revokeObjectURL(artUrl);artUrl=r.art?URL.createObjectURL(r.art):'';
  $('pt').textContent=r.title;$('pr').textContent=r.artist||'';
  $('v1').textContent=r.title;$('v2').textContent=r.artist||'';$('v3').textContent=r.album||'';
  for(const id of['pa','vart']){$(id).src=artUrl;$(id).hidden=!artUrl}
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:r.title,artist:r.artist||'',album:r.album||'',artwork:artUrl?[{src:artUrl,sizes:'600x600',type:r.art.type||'image/jpeg'}]:[]});
- renderList();if(open)openPl(true);
+ renderList();saveState();if(open)openPl(true);
 }
 const ci=()=>lib.findIndex(r=>r.id===pid);
 const baseIds=()=>{const vis=lib.filter(r=>!hroot.has(r.id)).map(r=>r.id),q=(qids||vis).filter(id=>lib.some(r=>r.id===id));return q.length?q:vis};
@@ -469,16 +491,18 @@ const step=d=>{if(!lib.length)return;if(!ord.length)buildOrd();const id=d>0?next
 const tg=(id,f)=>{$(id).onclick=()=>$(id).classList.toggle('on',f())};
 tg('vs',()=>{sh=!sh;buildOrd();return sh});tg('vr',()=>rp=!rp);tg('v1r',()=>au.loop=r1=!r1);
 $('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
-const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}au.paused?au.play():au.pause()};
+const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}if(au.paused){wantPlay=1;if(pendingSeek>1&&!trimmed){try{au.currentTime=pendingSeek}catch{}au.addEventListener('seeked',()=>au.play().catch(()=>{}),{once:true})}au.play()}else{wantPlay=0;au.pause()}saveState()};
 $('bt').onclick=pp;$('vt').onclick=pp;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pid!=null)renderList()});
+const resumePlay=()=>{if(wantPlay&&pid!=null&&au.paused&&!au.ended){au.play().catch(()=>{});setTimeout(()=>{if(wantPlay&&au.paused)au.play().catch(()=>{})},600)}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pid!=null){renderList();resumePlay()}});
+window.addEventListener('pageshow',resumePlay);window.addEventListener('focus',resumePlay);window.addEventListener('pagehide',()=>saveState(1));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState(1)});
 $('mini').onclick=$('pa').onclick=()=>{if(ci()>=0)openPl(true)};
 au.onended=()=>{const id=nextId(false);if(id!=null)playId(id)};
 au.onplay=au.onpause=()=>{try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=au.paused?'paused':'playing'}catch{}$('ic').innerHTML=au.paused?'<path d="M7 4v16l12-8z"/>':'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';$('vic').innerHTML=au.paused?IC.play:IC.pause};
-au.ontimeupdate=()=>{if(au.duration)$('vsk').value=au.currentTime/au.duration};
-$('vsk').oninput=e=>{if(au.duration)au.currentTime=e.target.value*au.duration};
+au.ontimeupdate=()=>{if(pendingSeek&&!trimmed&&au.currentTime>=pendingSeek-1)pendingSeek=0;if(au.duration)$('vsk').value=(offsetBase+au.currentTime)/(offsetBase+au.duration);const n=Date.now();if(n-lastSave>1000){lastSave=n;saveState()}};
+$('vsk').oninput=e=>{if(au.duration)au.currentTime=Math.max(0,e.target.value*(offsetBase+au.duration)-offsetBase)};
 if('mediaSession' in navigator){const m=navigator.mediaSession;
- m.setActionHandler('play',()=>au.play());m.setActionHandler('pause',()=>au.pause());
+ m.setActionHandler('play',()=>{wantPlay=1;au.play();saveState()});m.setActionHandler('pause',()=>{wantPlay=0;au.pause();saveState(1)});
  m.setActionHandler('previoustrack',()=>step(-1));m.setActionHandler('nexttrack',()=>step(1));
  try{m.setActionHandler('seekto',d=>{au.currentTime=d.seekTime})}catch{}}
 
@@ -504,72 +528,57 @@ function getCover(buf){try{const u=new Uint8Array(buf),m=kids(u,0,u.length).find
 
 /* ---------- 🌱: どの画面からでも戻る。ホームではリロード ---------- */
 
-/* ---------- バックアップ(書き出し/取り込み) ---------- */
-/* 形式: "M4ABK1\n" + 4byte(目録の長さ) + 目録JSON + 曲・アートの本体を連結 */
-const BK_MAGIC='M4ABK1\n';
-const bkStamp=()=>{const d=new Date(Date.now()+9*36e5),p=n=>String(n).padStart(2,'0');return p(d.getUTCFullYear()%100)+p(d.getUTCMonth()+1)+p(d.getUTCDate())+'-'+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())};
-let BK_PART=150*1048576;/* 1ファイルの上限(約150MB)。大きいとiOSが共有時にメモリ不足で落ちる */
-function bkPack(g){
- const parts=[],items=[];let off=0;
- for(const r of g){const {blob,art,...meta}=r;
-  const it={meta,a:[off,blob.size,blob.type||'audio/mp4']};parts.push(blob);off+=blob.size;
-  if(art){it.r=[off,art.size,art.type||'image/jpeg'];parts.push(art);off+=art.size}
-  items.push(it)}
- const man=new TextEncoder().encode(JSON.stringify({v:1,items,folders,hroot:[...hroot],hist}));
- const head=new Uint8Array(4);new DataView(head.buffer).setUint32(0,man.length);
- return new Blob([BK_MAGIC,head,man,...parts],{type:'application/octet-stream'});
-}
-function bkBuildParts(){
- const groups=[];let g=[],sz=0;
- for(const r of lib){if(!r.blob)continue;const n=r.blob.size+(r.art?r.art.size:0);
-  if(g.length&&sz+n>BK_PART){groups.push(g);g=[];sz=0}
-  g.push(r);sz+=n}
- if(g.length||!groups.length)groups.push(g);
- const st=bkStamp(),N=groups.length,pd=n=>String(n).padStart(2,'0');
- return groups.map((g,i)=>({name:st+(N>1?'_'+pd(i+1)+'of'+pd(N):'')+'.m4abk',blob:bkPack(g)}));
-}
-async function bkSave(blob,name){
- const f=new File([blob],name,{type:'application/octet-stream'});
- if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return false}}
- const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);return true;
-}
-async function bkImport(f,reload=true){
- if(await f.slice(0,BK_MAGIC.length).text()!==BK_MAGIC)throw new Error('バックアップファイルではありません');
- const ml=new DataView(await f.slice(BK_MAGIC.length,BK_MAGIC.length+4).arrayBuffer()).getUint32(0),base=BK_MAGIC.length+4+ml;
- const man=JSON.parse(await f.slice(BK_MAGIC.length+4,base).text());
- const all=await tx('readonly',s=>s.getAll());
- const keyOf=(r,n)=>[r.fname,r.title,r.artist,r.album,n].join('\u0001');
- const have=new Map(all.map(r=>[keyOf(r,r.blob?r.blob.size:0),r.id]));
- const map=new Map();let add=0,dup=0;
- for(const it of man.items||[]){const m0=it.meta,a=it.a,k=keyOf(m0,a[1]);
-  if(have.has(k)){map.set(m0.id,have.get(k));dup++;continue}
-  const rec={...m0};delete rec.id;
-  rec.blob=f.slice(base+a[0],base+a[0]+a[1],a[2]);
-  if(it.r)rec.art=f.slice(base+it.r[0],base+it.r[0]+it.r[1],it.r[2]);
-  const id=await tx('readwrite',s=>s.put(rec));map.set(m0.id,id);have.set(k,id);add++}
- let nf=0;
- for(const bf of man.folders||[]){const ids=(bf.ids||[]).map(i=>map.get(i)).filter(x=>x!=null),ex=folders.find(x=>x.id===bf.id);
-  if(ex){for(const i of ids)if(!ex.ids.includes(i))ex.ids.push(i)}else{folders.push({...bf,ids});nf++}}
- saveF();
- for(const i of man.hroot||[]){const n=map.get(i);if(n!=null)hroot.add(n)}saveH();
- for(const k of CH)for(const v of (man.hist&&man.hist[k])||[])if(!hist[k].includes(v))hist[k].push(v);
- saveHist();
- if(reload)await load();
- return {add,dup,nf};
-}
-let bkParts=null,bkIdx=0;
-function bkLabel(){const pt=bkParts[bkIdx],N=bkParts.length;$('bkout').textContent='保存 '+(bkIdx+1)+'/'+N;
- $('bkinfo').textContent=(pt.blob.size/1048576).toFixed(0)+'MB・タップして保存先を選ぶ'+(N>1?'(全'+N+'ファイルを1つずつ保存)':'')}
-$('bkout').onclick=async()=>{const b=$('bkout');
- if(bkParts){const pt=bkParts[bkIdx];
-  if(await bkSave(pt.blob,pt.name)){bkIdx++;
-   if(bkIdx>=bkParts.length){toast('書き出し完了('+bkParts.length+'ファイル)');bkParts=null;b.textContent='書き出し';$('bkinfo').textContent=''}
-   else bkLabel()}
-  return}
- b.disabled=true;b.textContent='準備中…';
- try{bkParts=bkBuildParts();bkIdx=0;bkLabel()}
- catch(e){bkParts=null;b.textContent='書き出し';toast('書き出せませんでした: '+e.message)}
- b.disabled=false};
+/* ローカル保存: start.py経由で ~/Documents/Music/music-backup へ直接保存・復元(分割なし・差分のみ) */
+async function bkLocalOut(){
+ const b=$('bklout');b.disabled=true;
+ try{
+  const have=await (await fetch('/backup/list')).json();
+  const items=[];let done=0,sent=0;
+  for(const r of lib){if(!r.blob)continue;const {blob,art,...meta}=r;
+   const it={meta,file:r.id+'.m4a',size:blob.size,type:blob.type||'audio/mp4'};
+   if(art){it.artFile=r.id+'.art';it.artSize=art.size;it.artType=art.type||'image/jpeg'}
+   items.push(it);
+   const jobs=[[it.file,blob]];if(art)jobs.push([it.artFile,art]);
+   for(const [name,data] of jobs){if(have[name]!==data.size){
+     const res=await fetch('/backup/file?name='+encodeURIComponent(name),{method:'POST',body:data});
+     if(!res.ok)throw new Error('保存に失敗しました');sent++}}
+   done++;$('bkinfo').textContent='保存中 '+done+'/'+lib.length+'曲'}
+  const man=JSON.stringify({v:2,items,folders,hroot:[...hroot],hist});
+  const res=await fetch('/backup/manifest',{method:'POST',body:man});
+  if(!res.ok)throw new Error('目録の保存に失敗しました');
+  $('bkinfo').textContent='';
+  toast('端末に保存完了: '+items.length+'曲(新規・変更'+sent+'ファイル)');
+ }catch(e){toast('保存できませんでした: '+e.message)}
+ b.disabled=false}
+async function bkLocalIn(){
+ const b=$('bklin');b.disabled=true;
+ try{
+  const res=await fetch('/backup/manifest');
+  if(!res.ok)throw new Error('端末に保存データがありません');
+  const man=await res.json();
+  const all=await tx('readonly',s=>s.getAll());
+  const keyOf=(r,n)=>[r.fname,r.title,r.artist,r.album,n].join('\u0001');
+  const have=new Map(all.map(r=>[keyOf(r,r.blob?r.blob.size:0),r.id]));
+  const map=new Map();let add=0,dup=0,done=0;
+  for(const it of man.items||[]){const m0=it.meta,k=keyOf(m0,it.size);
+   if(have.has(k)){map.set(m0.id,have.get(k));dup++}
+   else{const rec={...m0};delete rec.id;
+    rec.blob=await (await fetch('/backup/file?name='+encodeURIComponent(it.file))).blob();
+    if(it.artFile)rec.art=await (await fetch('/backup/file?name='+encodeURIComponent(it.artFile))).blob();
+    const id=await tx('readwrite',s=>s.put(rec));map.set(m0.id,id);have.set(k,id);add++}
+   done++;$('bkinfo').textContent='復元中 '+done+'/'+(man.items||[]).length+'曲'}
+  let nf=0;
+  for(const bf of man.folders||[]){const ids=(bf.ids||[]).map(i=>map.get(i)).filter(x=>x!=null),ex=folders.find(x=>x.id===bf.id);
+   if(ex){for(const i of ids)if(!ex.ids.includes(i))ex.ids.push(i)}else{folders.push({...bf,ids});nf++}}
+  saveF();
+  for(const i of man.hroot||[]){const n=map.get(i);if(n!=null)hroot.add(n)}saveH();
+  for(const k of CH)for(const v of (man.hist&&man.hist[k])||[])if(!hist[k].includes(v))hist[k].push(v);
+  saveHist();await load();$('bkinfo').textContent='';
+  toast('復元完了: 曲'+add+'件追加'+(dup?'(重複'+dup+'件は除外)':'')+(nf?'・フォルダ'+nf+'件':''));
+ }catch(e){try{await load()}catch{}$('bkinfo').textContent='';toast('復元できませんでした: '+e.message)}
+ b.disabled=false}
+$('bklout').onclick=bkLocalOut;$('bklin').onclick=bkLocalIn;
+
 /* ファイルアプリを開く(📁): 長押しで開く場所のパスを登録(空欄で初期位置) */
 const filesURL=()=>{let p='';try{p=(localStorage.getItem('fpath')||'').trim()}catch{}
  if(p&&p[0]!=='/')p='/'+p;return 'shareddocuments://'+encodeURI(p)};
@@ -579,13 +588,6 @@ const filesURL=()=>{let p='';try{p=(localStorage.getItem('fpath')||'').trim()}ca
   if(v!==null)try{localStorage.setItem('fpath',v.trim())}catch{}},700)});
  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(t));
  b.onclick=()=>{if(lp){lp=0;return}const a=document.createElement('a');a.href=filesURL();document.body.appendChild(a);a.click();a.remove()}})();
-$('bkin2').onclick=()=>$('bkin').click();
-$('bkin').onchange=async e=>{const fs=[...e.target.files].sort((a,c)=>a.name.localeCompare(c.name));e.target.value='';if(!fs.length)return;
- const b=$('bkin2');b.disabled=true;let add=0,dup=0,nf=0,ok=0;
- try{for(let k=0;k<fs.length;k++){b.textContent='取り込み中 '+(k+1)+'/'+fs.length;const r=await bkImport(fs[k],k===fs.length-1);add+=r.add;dup+=r.dup;nf+=r.nf;ok++}
-  toast('取り込み完了: 曲'+add+'件追加'+(dup?'(重複'+dup+'件は除外)':'')+(nf?'・フォルダ'+nf+'件':'')+(fs.length>1?'('+fs.length+'ファイル)':''))}
- catch(err){try{await load()}catch{}toast('取り込めませんでした('+(ok+1)+'/'+fs.length+'ファイル目): '+err.message)}
- b.disabled=false;b.textContent='取り込み'};
 
 $('jtop').onclick=()=>document.querySelector('main').scrollTo({top:0,behavior:'smooth'});
 $('jbot').onclick=()=>{const m=document.querySelector('main');m.scrollTo({top:m.scrollHeight,behavior:'smooth'})};
@@ -595,7 +597,7 @@ const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)s
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
 $('home').onclick=goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
 function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
- $('mcmd').textContent='yt-dlp --no-continue --cookies cookies.txt --extractor-args "youtube:player_client=default,-visionos,web_safari,web_embedded" -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
+ $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
 $('murl').oninput=mcmd;mcmd();
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').textContent);toast('コピーしました');$('murl').value='';mcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 /* ---------- ○° 動画の向き(反転・回転)。再エンコードなし ---------- */
@@ -683,7 +685,13 @@ $('xurl').oninput=()=>{const c=cutQ($('xurl').value);if(c!==$('xurl').value)$('x
 $('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
-load();
+const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);toast('復元位置 '+Math.round(pendingSeek)+'秒');
+try{const rr=await (await fetch('/current?t='+pendingSeek,{method:'POST',body:lib[i].blob})).json();
+if(rr.trimmed){trimmed=1;offsetBase=pendingSeek;pendingSeek=0;au.src='/trim.m4a?t='+Date.now();toast('途中再生の準備ができました')}
+else au.src='/current.m4a?t='+Date.now()}catch{}
+restoring=0;
+const seek=()=>{try{if(!trimmed&&pendingSeek>1&&(!au.duration||pendingSeek<au.duration-1))au.currentTime=pendingSeek}catch{}};seek();au.addEventListener('loadedmetadata',seek);au.addEventListener('canplay',seek);au.addEventListener('durationchange',seek);if(!st.want){wantPlay=0;au.pause()}saveState()}catch{restoring=0}};
+load().then(restoreState);
 </script>
 </body>
 </html>
