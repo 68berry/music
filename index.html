@@ -121,13 +121,15 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 
 /* 端末別表示: iPhoneは再生のみ、iPadは全タブ一画面 */
 body.iphone #tabs,body.iphone .tp,body.iphone #vedit,body.iphone li button[data-e],body.iphone #sedit{display:none!important}
-body.ipad footer,body.ipad #vpl,body.ipad #tabs,body.ipad #bklout,body.ipad #bklin{display:none!important}
-body.ipad #vlib{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:start}
-body.ipad .tp{display:block!important;margin-bottom:0;min-width:0}
-body.ipad #lhead,body.ipad #selbar,body.ipad #list,body.ipad #ver{grid-column:1/-1}
+body.ipad footer,body.ipad #vpl,body.ipad #bklout,body.ipad #bklin,body.ipad #newf{display:none!important}
+body.ipad header{position:fixed;left:0;top:0;bottom:0;width:76px;flex-direction:column;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 8px calc(env(safe-area-inset-bottom) + 12px);border-right:1px solid var(--ln);z-index:6}
+body.ipad header>div{flex-direction:column}
+body.ipad #tabs{flex:none;display:flex;flex-direction:column;gap:6px;width:100%;overflow:visible}
+body.ipad #tabs button{flex:none;width:100%;min-height:44px;font-size:14px}
+body.ipad main{margin-left:76px}
 body.ipad #list{columns:2;column-gap:32px}
 body.ipad #list li{break-inside:avoid}
-body.ipad .tb{width:100%;height:auto;aspect-ratio:1}
+body.ipad .tb{width:520px;height:520px}
 </style>
 </head>
 <body>
@@ -166,7 +168,7 @@ body.ipad .tb{width:100%;height:auto;aspect-ratio:1}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261222-1800 261222-1529</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261222-1811 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
