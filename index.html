@@ -153,13 +153,13 @@ body.ipad #selbtn svg,body.ipad header .pb svg{width:56px;height:56px}
 #verSplash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:2;color:#98989d;font-size:44px;line-height:1.4;text-align:center}
 body.ipad header{justify-content:space-evenly}
 body.ipad #tabs{flex:1;justify-content:space-evenly;width:100%}
-body.ipad #tabs button{font-size:30px;min-height:64px}
+body.ipad #tabs button{font-size:26px;font-weight:700;min-height:64px}
 body.ipad #bkfiles{width:88px;height:88px}
 body.ipad #bkfiles svg{width:52px;height:52px}
 </style>
 </head>
 <body>
-<div id="verSplash">261223-0141<br>261222-1529</div>
+<div id="verSplash">261223-0153<br>261222-1529</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -195,7 +195,7 @@ body.ipad #bkfiles svg{width:52px;height:52px}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-0141 261222-1529</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-0153 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -236,8 +236,9 @@ if(MODE==='ipad'){
  const tp0=$('tp0');
  const h1=document.createElement('div');h1.className='hint';h1.textContent='m4a変換';tp0.append(h1,...$('tp1').childNodes);
  const h2=document.createElement('div');h2.className='hint';h2.textContent='mp4 DL';tp0.append(h2,...$('tp2').childNodes);
- const names={0:'douga',3:'kaiten',4:'url',5:'tool'};
- document.querySelectorAll('#tabs button').forEach(b=>{const t=+b.dataset.t;if(t===1||t===2)b.hidden=true;else b.textContent=names[t]});
+ const h3=document.createElement('div');h3.className='hint';h3.textContent='tools';tp0.append(h3,...$('tp5').childNodes);
+ const names={0:'yt-dlp',3:'kaiten',4:'https://'};
+ document.querySelectorAll('#tabs button').forEach(b=>{const t=+b.dataset.t;if(t===1||t===2||t===5)b.hidden=true;else b.textContent=names[t]});
 }
 if(MODE==='iphone'){const o=$('bklout'),i=$('bklin');o.textContent='EXPORT';i.textContent='IMPORT';$('selbar').append(o,i)}
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
