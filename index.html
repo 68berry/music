@@ -155,7 +155,7 @@ li.fo{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612191530</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">2612221008</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -595,7 +595,7 @@ const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)s
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
 $('home').onclick=goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
 function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean);
- $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
+ $('mcmd').textContent='yt-dlp --no-continue --cookies cookies.txt --extractor-args "youtube:player_client=default,-visionos,web_safari,web_embedded" -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
 $('murl').oninput=mcmd;mcmd();
 $('mcp').onclick=async()=>{try{await navigator.clipboard.writeText($('mcmd').textContent);toast('コピーしました');$('murl').value='';mcmd()}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 /* ---------- ○° 動画の向き(反転・回転)。再エンコードなし ---------- */
