@@ -174,7 +174,7 @@ body.iphone #selbtn{order:3}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261222-2322 261222-1529</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-0053 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -681,7 +681,7 @@ $('fcp').onclick=async()=>{fcmd();if(!$('fcmd').textContent)return toast('向き
 let ucd=[0,0];
 function ucmd(){
  const u=($('uurl').value.split(/\s+/).filter(Boolean)[0])||'URL';
- $('ucmd1').textContent=`yt-dlp -g -f "b[protocol=https]" "${u}" | sed 's/[?#].*//' >> urls.txt\ncat urls.txt | pbcopy\nrm urls.txt`;
+ $('ucmd1').textContent=`python3 -c "import sys,json,urllib.request as u;d=json.load(u.urlopen('https://api.fxtwitter.com/'+sys.argv[1].split('x.com/')[1].split('?')[0]));[print(v['url'].split('?')[0]) for v in d['tweet']['media'].get('videos',[])]" "${u}" >> urls.txt\ncat urls.txt | pbcopy\nrm urls.txt`;
  $('ucmd2').textContent=`python3 -c "import sys,json,urllib.request as u;d=json.load(u.urlopen('https://api.fxtwitter.com/'+sys.argv[1].split('x.com/')[1].split('?')[0]));[print(p['url']+'#.jpg') for p in d['tweet']['media']['photos']]" "${u}" | pbcopy`;
 }
 $('uurl').oninput=()=>{ucd=[0,0];ucmd()};ucmd();
