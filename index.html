@@ -167,10 +167,17 @@ body.ipad .tp>div{margin-top:28px}
 body.ipad #cp,body.ipad #ccp,body.ipad #mcp{margin-bottom:28px}
 body.ipad #tabs button{width:88px;height:88px;min-height:88px;flex:none;margin:0 auto;padding:0}
 body.ipad #tabs svg{width:88px;height:88px;transform:scale(1.18)}
+
+body.ipad #list{columns:1}
+body.ipad #list li{font-size:27px;padding:16px 12px}
+body.ipad #list li span{font-size:22px}
+body.ipad #selbar button{font-size:24px;padding:14px 22px;min-height:64px}
+body.ipad #selbar svg{width:36px;height:36px}
+body.ipad #selcnt{font-size:22px}
 </style>
 </head>
 <body>
-<div id="verSplash">261223-1512<br>261222-1529</div>
+<div id="verSplash">261223-2041<br>261222-1529</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -206,7 +213,7 @@ body.ipad #tabs svg{width:88px;height:88px;transform:scale(1.18)}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-1512 261222-1529</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-2041 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -234,7 +241,6 @@ body.ipad #tabs svg{width:88px;height:88px;transform:scale(1.18)}
 <button id="vs" aria-label="シャッフル"><svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h3M3 17h4l3-3M14 10l3-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg></button>
 <button id="vr" aria-label="リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
 <button id="v1r" aria-label="1曲リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6M11 10.5l1.5-1V15"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
-<button id="vm" aria-label="メニュー(一覧へ)"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
 </div></section>
 <audio id="au" playsinline></audio>
 <script>
@@ -550,7 +556,7 @@ const playId=(id,open)=>{const i=lib.findIndex(r=>r.id===id);if(i>=0)play(i,open
 const step=d=>{if(!lib.length)return;if(!ord.length)buildOrd();const id=d>0?nextId(true):prevId();if(id!=null)playId(id)};
 const tg=(id,f)=>{$(id).onclick=()=>$(id).classList.toggle('on',f())};
 tg('vs',()=>{sh=!sh;buildOrd();return sh});tg('vr',()=>rp=!rp);tg('v1r',()=>au.loop=r1=!r1);
-$('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);$('vm').onclick=()=>openPl(false);
+$('vb').onclick=()=>step(-1);$('vn').onclick=()=>step(1);
 const pp=()=>{if(ci()<0){qids=null;buildOrd();return ord.length&&playId(ord[0])}if(au.paused){wantPlay=1;if(pendingSeek>1&&!trimmed){try{au.currentTime=pendingSeek}catch{}au.addEventListener('seeked',()=>au.play().catch(()=>{}),{once:true})}au.play()}else{wantPlay=0;au.pause()}saveState()};
 $('bt').onclick=pp;$('vt').onclick=pp;
 const resumePlay=()=>{if(wantPlay&&pid!=null&&au.paused&&!au.ended){au.play().catch(()=>{});setTimeout(()=>{if(wantPlay&&au.paused)au.play().catch(()=>{})},600)}};
