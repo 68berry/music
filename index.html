@@ -183,11 +183,12 @@ body.ipad #tp4 textarea{text-align:left}
 
 body.iphone #selbar{flex-wrap:nowrap;gap:4px}
 body.iphone #selbar button{padding:6px 5px;font-size:13px}
-body.iphone #selcnt{flex:none;border:1px solid #fff;border-radius:10px;padding:6px 10px;min-height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+body.iphone #sall{display:none}
+body.iphone #selcnt{flex:none;border:1px solid #666;border-radius:10px;padding:6px 10px;min-height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-0417<br>261223-2337</div>
+<div id="verSplash">261224-0423<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -224,7 +225,7 @@ body.iphone #selcnt{flex:none;border:1px solid #fff;border-radius:10px;padding:6
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-0417 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-0423 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -445,6 +446,7 @@ function selUI(){
  const f=curFolder(),ns=selFolders().length;
  $('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);
  $('selcnt').textContent=MODE==='iphone'?sel.size:sel.size+(ns?'件を選択':'曲を選択');
+ if(MODE==='iphone')$('selcnt').style.borderColor=(window._allSel&&sel.size&&sel.size>=viewKeys().length)?'#fff':'#666';
  $('sdel').disabled=!sel.size;
  $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=FOLD;$('fhead').classList.toggle('lk',!!(f&&f.locked));
  $('sedit').disabled=!selRecs().length;$('sfold').disabled=!selRecs().length;$('sundo').disabled=!undo;
@@ -452,6 +454,7 @@ function selUI(){
 }
 $('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
+$('selcnt').onclick=()=>{if(MODE!=='iphone')return;const ks=viewKeys();if(window._allSel&&ks.length&&ks.every(k=>sel.has(k))){sel.clear();window._allSel=false}else{ks.forEach(k=>sel.add(k));window._allSel=true}renderList()};
 $('sedit').onclick=()=>openBulk();
 const rmFromFolders=ids=>{folders.forEach(f=>f.ids=f.ids.filter(x=>!ids.has(x)));saveF()};
 const stopIfPlaying=ids=>{if(pid!=null&&ids.has(pid)){au.pause();pid=null;ord=[];openPl(false);$('pt').textContent='';$('pr').textContent='';$('pa').hidden=true}};
