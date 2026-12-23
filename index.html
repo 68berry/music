@@ -176,10 +176,11 @@ body.ipad #selbar svg{width:36px;height:36px}
 body.ipad #selcnt{font-size:22px}
 body.ipad #xurl{margin-bottom:0}
 body.ipad #ucp3{margin-top:6px}
+body.ipad #gcp{display:flex;align-items:center;justify-content:center;line-height:1;margin:10px auto 0}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-0246<br>261223-2337</div>
+<div id="verSplash">261224-0253<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -202,7 +203,7 @@ body.ipad #ucp3{margin-top:6px}
 <div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">X URL</div>
-<textarea id="xurl" rows="2" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"></textarea><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button>
+<textarea id="xurl" rows="2" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"></textarea><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button><button id="ujpg" style="width:72px;height:40px">+ .jpg</button>
 </section>
 <section class="tp" id="tp5" hidden>
 <div class="row" style="justify-content:center;margin-top:0"><button id="bkfiles" class="s" aria-label="ファイルアプリを開く" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button></div>
@@ -216,7 +217,7 @@ body.ipad #ucp3{margin-top:6px}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-0246 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-0253 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -265,7 +266,7 @@ if(MODE==='ipad'){
  const trow=document.createElement('div');trow.style.cssText='display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap';
  trow.append($('bkfiles'),...tb.querySelectorAll('.tl'));tb.append(trow);
  h1.hidden=true;h2.hidden=true;
- const bl={cp:'m4a',ccp:'→m4a',mcp:'mp4',gcp:'gallery-dl',ucp1:'mp4 list',ucp2:'jpg list',ucp3:'http'};
+ const bl={cp:'m4a',ccp:'→m4a',mcp:'mp4',gcp:'Instagram jpg',ucp1:'mp4 list',ucp2:'jpg list',ucp3:'http',ujpg:'+ .jpg'};
  for(const id in bl){const b=$(id);b.textContent=bl[id];b.style.width='auto';b.style.padding='10px 28px'}
  document.querySelectorAll('#tp4 .hint').forEach(e=>e.hidden=true);
  document.querySelectorAll('#tabs button').forEach(b=>{const t=+b.dataset.t;if(t===1||t===2||t===5)b.hidden=true;else{b.setAttribute('aria-label',names[t]);b.innerHTML=IC[t]}});
@@ -759,6 +760,7 @@ const cutQ=t=>t.split(/\s+/).filter(Boolean).map(u=>{
  return u.replace(/\?[\s\S]*$/,'').replace(/#[\s\S]*$/,'')}).join('\n');
 $('xurl').oninput=()=>{const c=cutQ($('xurl').value);if(c!==$('xurl').value)$('xurl').value=c};
 $('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('ujpg').onclick=async()=>{const t=$('xurl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/#\.jpg$/,'')+'#.jpg').join('\n');if(!t)return;$('xurl').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
 const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);toast('復元位置 '+Math.round(pendingSeek)+'秒');
