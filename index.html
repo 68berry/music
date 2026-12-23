@@ -162,10 +162,13 @@ body.ipad #cp,body.ipad #ccp,body.ipad #mcp,body.ipad #fcp,body.ipad #ucp1,body.
 body.ipad .tp{background:transparent;border:0}
 body.ipad .tp textarea{margin:18px 0}
 body.ipad .tp code{margin-top:18px}
+
+body.ipad .tp>div{margin-top:28px}
+body.ipad #cp,body.ipad #ccp,body.ipad #mcp{margin-bottom:28px}
 </style>
 </head>
 <body>
-<div id="verSplash">261223-1316<br>261222-1529</div>
+<div id="verSplash">261223-1320<br>261222-1529</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -174,12 +177,12 @@ body.ipad .tp code{margin-top:18px}
 <button id="cp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp1" hidden>
-<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn pb" for="cfd" aria-label="フォルダを追加" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="cfd" type="file" webkitdirectory multiple hidden></div>
+<div style="display:flex;gap:8px;align-items:center"><textarea id="cf" rows="2" aria-label="変換するファイル名"></textarea><label class="btn pb" for="cfd" aria-label="フォルダを追加" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="cfd" type="file" webkitdirectory multiple hidden></div>
 <code id="ccmd"></code>
 <button id="ccp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section>
 <section class="tp" id="tp2" hidden><textarea id="murl" rows="2" aria-label="URL" style="margin:0 0 6px"></textarea><code id="mcmd"></code><button id="mcp" aria-label="コピー" style="width:72px;height:40px"></button></section><section class="tp" id="tp3" hidden>
-<div style="display:flex;gap:8px;align-items:flex-start"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/*,.mp4,.MP4" multiple hidden></div>
+<div style="display:flex;gap:8px;align-items:center"><textarea id="fvf" rows="2" aria-label="MP4のファイル名"></textarea><label class="btn pb" for="fvp" aria-label="MP4を選ぶ" style="margin-top:6px"><svg viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><path d="M12 3.5v17M3.5 12h17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg></label><input id="fvp" type="file" accept="video/*,.mp4,.MP4" multiple hidden></div>
 <div class="row" style="justify-content:center;flex-wrap:wrap"><button class="fb" data-f="h">左右反転</button><button class="fb" data-f="v">上下反転</button><button class="fb" data-f="r">右90度回転</button><button class="fb" data-f="l">左90度回転</button><button class="fb" data-f="r2">180度回転</button></div>
 <div id="fth"></div>
 <code id="fcmd"></code><button id="fcp" aria-label="コピー" style="width:72px;height:40px"></button>
@@ -201,7 +204,7 @@ body.ipad .tp code{margin-top:18px}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0;flex-basis:100%"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-1316 261222-1529</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261223-1320 261222-1529</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -565,7 +568,7 @@ function cmd(){const u=$('yurl').value.trim()||'URL';
  $('cmd').textContent=`yt-dlp -f ba -x --audio-format m4a --audio-quality 320K --embed-thumbnail -o "%(title)s.%(ext)s" "${u}"`}
 $('yurl').oninput=cmd;cmd();
 function ccmd(){const ns=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean),B=p=>p.replace(/\.[^.]*$/,'');
- $('ccmd').textContent=ns.length?'ffmpeg -y -nostdin '+ns.map(n=>`-i "${n}"`).join(' ')+' '+ns.map((n,i)=>`-map ${i}:a -map_metadata ${i} -c:a aac -b:a 320k "${B(n)}.m4a"`).join(' '):''}
+ $('ccmd').textContent=ns.length?'ffmpeg -y -nostdin '+ns.map(n=>`-i "${n}"`).join(' ')+' '+ns.map((n,i)=>`-map ${i}:a -map_metadata ${i} -c:a aac -b:a 320k "${B(n)}.m4a"`).join(' '):'ffmpeg -y -nostdin -i "input" -map 0:a -map_metadata 0 -c:a aac -b:a 320k "input.m4a"'}
 $('cf').oninput=ccmd;ccmd();
 const AUD=/\.(opus|mp3|webm|ogg|wav|flac|aac)$/i;
 function addNames(fs,dir){const cur=$('cf').value.split('\n').map(x=>x.trim()).filter(Boolean),done=new Set();let skip=0;
