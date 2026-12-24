@@ -216,10 +216,15 @@ body.iphone #selbar{flex:none;margin:0;padding:6px 10px;background:var(--bg)}
 body.iphone header label[for="pick"]{display:none}
 body.iphone header .pl{width:100%}
 body.iphone #selbar #home{flex:none}
+
+body.iphone #sfold svg{transform:translateY(2px)}
+body.iphone #selbar button{border-color:transparent}
+body.iphone header{padding:0}
+body.iphone header .pl{border-radius:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1113<br>261223-2337</div>
+<div id="verSplash">261224-1117<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -256,7 +261,7 @@ body.iphone #selbar #home{flex:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1113 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1117 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -478,7 +483,7 @@ function selUI(){
  const f=curFolder(),ns=selFolders().length;
  $('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);
  $('selcnt').textContent=MODE==='iphone'?sel.size:sel.size+(ns?'件を選択':'曲を選択');
- if(MODE==='iphone')$('selcnt').style.borderColor=(window._allSel&&sel.size&&sel.size>=viewKeys().length)?'#fff':'#666';
+ if(MODE==='iphone')$('selcnt').style.borderColor=(window._allSel&&sel.size&&sel.size>=viewKeys().length)?'#fff':'transparent';
  $('sdel').disabled=!sel.size;
  $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=FOLD;$('fhead').classList.toggle('lk',!!(f&&f.locked));
  $('sedit').disabled=!selRecs().length;$('sfold').disabled=MODE==='iphone'?false:!selRecs().length;$('sundo').disabled=!undo;
