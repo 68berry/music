@@ -185,10 +185,22 @@ body.iphone #selbar{flex-wrap:nowrap;gap:4px}
 body.iphone #selbar button{padding:6px 5px;font-size:13px}
 body.iphone #sall{display:none}
 body.iphone #selcnt{flex:none;border:1px solid #666;border-radius:10px;padding:6px 10px;min-height:40px;display:flex;align-items:center;justify-content:center;color:#fff}
+
+body.iphone #selbar{width:100%}
+body.iphone #selbar button{flex:1}
+body.iphone .jmp{font-size:52px;width:110px;height:64px}
+body.iphone li.on{background:transparent}
+body.iphone .pbtn{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;background:transparent;padding:0}
+body.iphone .pbtn.playing{background:#850120;border-color:#850120}
+body.iphone footer{display:none}
+body.iphone header{gap:10px}
+body.iphone header>div{position:static;transform:none}
+body.iphone #newf,body.iphone #selbtn{display:none!important}
+body.iphone header .pl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#850120;border-radius:12px;padding:8px 12px}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-0423<br>261223-2337</div>
+<div id="verSplash">261224-1035<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -225,7 +237,7 @@ body.iphone #selcnt{flex:none;border:1px solid #666;border-radius:10px;padding:6
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-0423 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1035 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -279,7 +291,7 @@ if(MODE==='ipad'){
  document.querySelectorAll('#tp4 .hint').forEach(e=>e.hidden=true);
  document.querySelectorAll('#tabs button').forEach(b=>{const t=+b.dataset.t;if(t===1||t===2||t===5)b.hidden=true;else{b.setAttribute('aria-label',names[t]);b.innerHTML=IC[t]}});
 }
-if(MODE==='iphone'){const o=$('bklout'),i=$('bklin');o.textContent='Exp';i.textContent='Imp';$('selbar').append(o,i)}
+if(MODE==='iphone'){document.querySelector('header').append(document.querySelector('footer .pl'));const o=$('bklout'),i=$('bklin');o.textContent='Exp';i.textContent='Imp';$('selbar').append(o,i)}
 const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const isId=x=>/^[\w-]{11}$/.test(x)&&(/[\d_-]/.test(x)||(/[a-z]/.test(x.slice(1))&&/[A-Z]/.test(x.slice(1))));
 const cleanTitle=t=>{const c=String(t||'').replace(/\s*\[([\w-]{11})\]\s*$/,(m,id)=>isId(id)?'':m).trim();return c||t};
@@ -347,12 +359,13 @@ function renderList(){
  const f=folders.find(x=>x.id===cur)||null;if(cur&&!f)cur=null;
  const cnt=x=>x.ids.filter(id=>lib.some(r=>r.id===id)).length;
  let h=f?'':folders.map(x=>`<li data-f="${x.id}" class="fo${x.locked?' lk':''}">${selMode?`<span class="cb${sel.has('f:'+x.id)?' on':''}"></span>`:''}${FOLD}<div class="t"><b>${E(x.name)}</b><span>${cnt(x)}曲</span></div>${selMode?'':`<button data-fe="${x.id}" aria-label="名前を変更"></button>`}</li>`).join('');
- h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
+ h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${MODE==='iphone'?`<button class="pbtn${r.id===pid?' playing':''}" data-p="${i}" aria-label="再生"></button>`:selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
  $('list').innerHTML=h;
  selUI();verUI();
 }
 $('list').onclick=e=>{
  if(flp){flp=0;return}
+ const pb=e.target.closest('button[data-p]');if(pb){qids=viewIdx().map(i=>lib[i].id);pid=lib[+pb.dataset.p].id;buildOrd();return play(+pb.dataset.p,true)}
  const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);
  const fb=e.target.closest('button[data-fe]');if(fb)return renameFolder(fb.dataset.fe);
  const li=e.target.closest('li');if(!li)return;
@@ -436,7 +449,7 @@ async function exportFile(r){const f=new File([r.blob],fileName(r),{type:'audio/
  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
 
 /* ---------- 選択・一括編集 ---------- */
-let selMode=0,bulk=0;const sel=new Set();
+let selMode=MODE==='iphone'?1:0,bulk=0;const sel=new Set();
 const selRecs=()=>lib.filter(r=>sel.has(r.id));
 const selFolders=()=>folders.filter(f=>sel.has('f:'+f.id));
 const curFolder=()=>folders.find(f=>f.id===cur)||null;
@@ -449,10 +462,10 @@ function selUI(){
  if(MODE==='iphone')$('selcnt').style.borderColor=(window._allSel&&sel.size&&sel.size>=viewKeys().length)?'#fff':'#666';
  $('sdel').disabled=!sel.size;
  $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=FOLD;$('fhead').classList.toggle('lk',!!(f&&f.locked));
- $('sedit').disabled=!selRecs().length;$('sfold').disabled=!selRecs().length;$('sundo').disabled=!undo;
+ $('sedit').disabled=!selRecs().length;$('sfold').disabled=MODE==='iphone'?false:!selRecs().length;$('sundo').disabled=!undo;
  $('newf').hidden=!!f;$('lhead').hidden=!f;$('fhead').hidden=!f;$('fname').textContent=f?f.name:'';
 }
-$('selbtn').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();renderList()};
+$('selbtn').onclick=()=>{if(MODE==='iphone')return;selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
 $('selcnt').onclick=()=>{if(MODE!=='iphone')return;const ks=viewKeys();if(window._allSel&&ks.length&&ks.every(k=>sel.has(k))){sel.clear();window._allSel=false}else{ks.forEach(k=>sel.add(k));window._allSel=true}renderList()};
 $('sedit').onclick=()=>openBulk();
@@ -500,7 +513,7 @@ $('list').addEventListener('contextmenu',e=>{if(e.target.closest('li.fo'))e.prev
 const newFolder=n=>{const f={id:'k'+Date.now().toString(36)+(Math.random()*1e4|0),name:n,ids:[],locked:true};folders.push(f);saveF();return f};
 $('newf').onclick=()=>{if(!$('vedit').hidden)show(false);const n=(prompt('フォルダ名')||'').trim();if(n){newFolder(n);renderList()}};
 function renameFolder(id){const f=folders.find(x=>x.id===id);if(!f)return;const n=(prompt('フォルダ名',f.name)||'').trim();if(n){f.name=n;saveF();renderList()}}
-$('sfold').onclick=()=>{if(!selRecs().length)return;$('fsc').innerHTML=folders.map(f=>`<button class="s" data-pf="${f.id}">${E(f.name)}</button>`).join('')+'<button class="s" data-pf="new">+ 新規フォルダ</button>';$('fsheet').hidden=false};
+$('sfold').onclick=()=>{if(!selRecs().length){const n=(prompt('フォルダ名')||'').trim();if(n){newFolder(n);renderList()}return}$('fsc').innerHTML=folders.map(f=>`<button class="s" data-pf="${f.id}">${E(f.name)}</button>`).join('')+'<button class="s" data-pf="new">+ 新規フォルダ</button>';$('fsheet').hidden=false};
 $('fsheet').onclick=e=>{
  if(e.target===$('fsheet')){$('fsheet').hidden=true;return}
  const b=e.target.closest('button[data-pf]');if(!b)return;
