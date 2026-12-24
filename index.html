@@ -237,7 +237,7 @@ body.ipad .tp .hint{margin:2px 0}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1354<br>261224-1333</div>
+<div id="verSplash">261224-1359<br>261224-1333</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -274,7 +274,7 @@ body.ipad .tp .hint{margin:2px 0}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1354 261224-1333</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1359 261224-1333</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -727,7 +727,7 @@ try{const ro=new ResizeObserver(jumpUI);ro.observe(document.querySelector('main'
 addEventListener('resize',jumpUI);
 const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else if(cur){cur=null;sel.clear();renderList()}else location.reload()};
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
-$('home').onclick=MODE==='iphone'?()=>$('pick').click():MODE==='ipad'?()=>{openPl(false);show(false);tabi=-1;tabUI();cur=null;sel.clear();selMode=false;renderList();document.querySelector('main').scrollTo(0,0)}:goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
+$('home').onclick=MODE==='iphone'?()=>{$('vhttp').hidden=false}:MODE==='ipad'?()=>{openPl(false);show(false);tabi=-1;tabUI();cur=null;sel.clear();selMode=false;renderList();document.querySelector('main').scrollTo(0,0)}:goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
 function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/^["']+|["']+$/g,''));
  $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
 $('murl').oninput=mcmd;mcmd();
@@ -825,7 +825,7 @@ $('ujpg').onclick=async()=>{const t=$('xurl').value.split(/\s+/).filter(Boolean)
 
 $('hbtn').onclick=async()=>{let v=$('hurl').value.trim();if(/instagram\.com\/share\//.test(v)){try{const r=await fetch('/resolve?url='+encodeURIComponent(v));const j=await r.json();if(j.url)v=j.url}catch{}}const t=cutQ(v);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('hurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('hhome').onclick=()=>{$('vhttp').hidden=true};
-if(MODE==='iphone'){let ht=0,hlp=0;$('home').addEventListener('pointerdown',()=>{hlp=0;ht=setTimeout(()=>{hlp=1;$('vhttp').hidden=false},600)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('home').addEventListener(t,()=>clearTimeout(ht)));$('home').addEventListener('click',e=>{if(hlp){e.stopImmediatePropagation();e.preventDefault();hlp=0}},true)}const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
+if(MODE==='iphone'){let ht=0,hlp=0;$('home').addEventListener('pointerdown',()=>{hlp=0;ht=setTimeout(()=>{hlp=1;$('pick').click()},600)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('home').addEventListener(t,()=>clearTimeout(ht)));$('home').addEventListener('click',e=>{if(hlp){e.stopImmediatePropagation();e.preventDefault();hlp=0}},true)}const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
 const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);toast('復元位置 '+Math.round(pendingSeek)+'秒');
 try{const rr=await (await fetch('/current?t='+pendingSeek,{method:'POST',body:lib[i].blob})).json();
