@@ -197,10 +197,14 @@ body.iphone header{gap:10px}
 body.iphone header>div{position:static;transform:none}
 body.iphone #newf,body.iphone #selbtn{display:none!important}
 body.iphone header .pl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;background:#850120;border-radius:12px;padding:8px 12px}
+
+body.iphone .pbtn{width:44px;height:44px;border:0;background:radial-gradient(circle,#fff 0 5px,transparent 6px)}
+body.iphone .pbtn.playing{background:radial-gradient(circle,#850120 0 5px,transparent 6px)}
+body.iphone header label[for="pick"]{background:transparent!important}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1035<br>261223-2337</div>
+<div id="verSplash">261224-1042<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -237,7 +241,7 @@ body.iphone header .pl{flex:1;min-width:0;display:flex;align-items:center;gap:8p
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1035 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1042 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -359,7 +363,7 @@ function renderList(){
  const f=folders.find(x=>x.id===cur)||null;if(cur&&!f)cur=null;
  const cnt=x=>x.ids.filter(id=>lib.some(r=>r.id===id)).length;
  let h=f?'':folders.map(x=>`<li data-f="${x.id}" class="fo${x.locked?' lk':''}">${selMode?`<span class="cb${sel.has('f:'+x.id)?' on':''}"></span>`:''}${FOLD}<div class="t"><b>${E(x.name)}</b><span>${cnt(x)}曲</span></div>${selMode?'':`<button data-fe="${x.id}" aria-label="名前を変更"></button>`}</li>`).join('');
- h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${r.done?'':'<i title="未編集"></i>'}${MODE==='iphone'?`<button class="pbtn${r.id===pid?' playing':''}" data-p="${i}" aria-label="再生"></button>`:selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
+ h+=viewIdx().map(i=>{const r=lib[i];return `<li data-i="${i}" class="${r.id===pid?'on':''}">${selMode?`<span class="cb${sel.has(r.id)?' on':''}"></span>`:''}<div class="t"><b>${E(r.title)}</b><span>${E(r.artist||'アーティスト未設定')}</span></div>${MODE==='iphone'?'':r.done?'':'<i title="未編集"></i>'}${MODE==='iphone'?`<button class="pbtn${r.id===pid?' playing':''}" data-p="${i}" aria-label="再生"></button>`:selMode?'':`<button data-e="${i}" aria-label="編集"></button>`}</li>`}).join('');
  $('list').innerHTML=h;
  selUI();verUI();
 }
@@ -369,7 +373,7 @@ $('list').onclick=e=>{
  const b=e.target.closest('button[data-e]');if(b)return openEdit(+b.dataset.e);
  const fb=e.target.closest('button[data-fe]');if(fb)return renameFolder(fb.dataset.fe);
  const li=e.target.closest('li');if(!li)return;
- if(li.dataset.f){if(selMode){const k='f:'+li.dataset.f;sel.has(k)?sel.delete(k):sel.add(k);return renderList()}cur=li.dataset.f;sel.clear();try{history.pushState({fo:1},'')}catch{}return renderList()}
+ if(li.dataset.f){if(selMode&&MODE!=='iphone'){const k='f:'+li.dataset.f;sel.has(k)?sel.delete(k):sel.add(k);return renderList()}cur=li.dataset.f;sel.clear();try{history.pushState({fo:1},'')}catch{}return renderList()}
  const r=lib[+li.dataset.i];
  if(selMode){sel.has(r.id)?sel.delete(r.id):sel.add(r.id);return renderList()}
  if(MODE==='ipad')return openEdit(+li.dataset.i);qids=viewIdx().map(i=>lib[i].id);pid=r.id;buildOrd();play(+li.dataset.i,true)};
@@ -506,7 +510,8 @@ $('sundo').onclick=async()=>{
 // フォルダの長押し: ロック / 解除
 let flp=0,flt=0,fx=0,fy=0;
 $('list').addEventListener('pointerdown',e=>{flp=0;clearTimeout(flt);const li=e.target.closest('li.fo');if(!li||cur)return;fx=e.clientX;fy=e.clientY;
- flt=setTimeout(()=>{flp=1;const f=folders.find(x=>x.id===li.dataset.f);if(f){f.locked=!f.locked;saveF();renderList()}},600)});
+ const onName=!!e.target.closest('.t');
+ flt=setTimeout(()=>{flp=1;if(onName&&MODE==='iphone')return renameFolder(li.dataset.f);const f=folders.find(x=>x.id===li.dataset.f);if(f){f.locked=!f.locked;saveF();renderList()}},600)});
 ['pointerup','pointercancel'].forEach(t=>$('list').addEventListener(t,()=>clearTimeout(flt)));
 $('list').addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-fx,e.clientY-fy)>10)clearTimeout(flt)});
 $('list').addEventListener('contextmenu',e=>{if(e.target.closest('li.fo'))e.preventDefault()});
