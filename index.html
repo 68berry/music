@@ -234,10 +234,16 @@ body.iphone #selcnt{border:0;width:calc(3ch + 20px);min-width:calc(3ch + 20px)}
 body.ipad .tp textarea{margin:4px 0!important}
 body.ipad .tp code{margin:2px 0}
 body.ipad .tp .hint{margin:2px 0}
+
+body.ipad #selbtn,body.ipad header label[for="pick"]{display:none!important}
+body.ipad #selbar button{border-color:transparent}
+body.ipad #selcnt{border:0;width:calc(3ch + 20px);min-width:calc(3ch + 20px);text-align:center}
+body.ipad #selbar #home{flex:none;width:auto;height:auto;font-size:30px;background:transparent}
+body.ipad #sedit{background:#850120;color:#fff}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1401<br>261224-1333</div>
+<div id="verSplash">261224-1612<br>261224-1333</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -274,7 +280,7 @@ body.ipad .tp .hint{margin:2px 0}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1401 261224-1333</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1612 261224-1333</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -312,6 +318,7 @@ if(MODE)document.body.classList.add(MODE);
 addEventListener('pointerdown',()=>{const v=$('verSplash');if(v)v.remove()},{once:true});
 
 if(MODE==='ipad'){
+ $('selbar').prepend($('home'));$('sedit').textContent='Edit';
  const tp0=$('tp0');
  const h1=document.createElement('div');h1.className='hint';h1.textContent='m4a変換';tp0.append(h1,...$('tp1').childNodes);
  const h2=document.createElement('div');h2.className='hint';h2.textContent='mp4 DL';tp0.append(h2,...$('tp2').childNodes);
@@ -487,7 +494,7 @@ async function exportFile(r){const f=new File([r.blob],fileName(r),{type:'audio/
  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
 
 /* ---------- 選択・一括編集 ---------- */
-let selMode=MODE==='iphone'?1:0,bulk=0;const sel=new Set();
+let selMode=MODE?1:0,bulk=0;const sel=new Set();
 const selRecs=()=>lib.filter(r=>sel.has(r.id));
 const selFolders=()=>folders.filter(f=>sel.has('f:'+f.id));
 const curFolder=()=>folders.find(f=>f.id===cur)||null;
@@ -496,14 +503,14 @@ const viewKeys=()=>[...(curFolder()?[]:folders.map(f=>'f:'+f.id)),...viewIdx().m
 function selUI(){
  const f=curFolder(),ns=selFolders().length;
  $('selbar').hidden=!selMode;$('selbtn').classList.toggle('on',!!selMode);$('selbtn').setAttribute('aria-pressed',!!selMode);
- $('selcnt').textContent=MODE==='iphone'?sel.size:sel.size+(ns?'件を選択':'曲を選択');
+ $('selcnt').textContent=MODE?sel.size:sel.size+(ns?'件を選択':'曲を選択');
  if(MODE==='iphone')$('selcnt').style.borderColor=(window._allSel&&sel.size&&sel.size>=viewKeys().length)?'#fff':'transparent';
  $('sdel').disabled=!sel.size;
  $('sdelall').disabled=f?!f.ids.length:!(viewIdx().length||folders.length);$('ficon').innerHTML=FOLD;$('fhead').classList.toggle('lk',!!(f&&f.locked));
  $('sedit').disabled=!selRecs().length;$('sfold').disabled=MODE==='iphone'?false:!selRecs().length;$('sundo').disabled=!undo;
  $('newf').hidden=!!f;$('lhead').hidden=!f;$('fhead').hidden=!f;$('fname').textContent=f?f.name:'';
 }
-$('selbtn').onclick=()=>{if(MODE==='iphone')return;selMode=!selMode;if(!selMode)sel.clear();renderList()};
+$('selbtn').onclick=()=>{if(MODE)return;selMode=!selMode;if(!selMode)sel.clear();renderList()};
 $('sall').onclick=()=>{const ks=viewKeys();if(ks.length&&ks.every(k=>sel.has(k)))sel.clear();else ks.forEach(k=>sel.add(k));renderList()};
 $('selcnt').onclick=()=>{if(MODE!=='iphone')return;const ks=viewKeys();if(window._allSel&&ks.length&&ks.every(k=>sel.has(k))){sel.clear();window._allSel=false}else{ks.forEach(k=>sel.add(k));window._allSel=true}renderList()};
 $('sedit').onclick=()=>openBulk();
@@ -727,7 +734,7 @@ try{const ro=new ResizeObserver(jumpUI);ro.observe(document.querySelector('main'
 addEventListener('resize',jumpUI);
 const goHome=()=>{if(!$('vpl').hidden)openPl(false);else if(!$('vedit').hidden)show(false);else if(cur){cur=null;sel.clear();renderList()}else location.reload()};
 addEventListener('popstate',()=>{if(!$('vpl').hidden)openPl(false);else if(cur){cur=null;sel.clear();renderList()}});
-$('home').onclick=MODE==='iphone'?()=>$('pick').click():MODE==='ipad'?()=>{openPl(false);show(false);tabi=-1;tabUI();cur=null;sel.clear();selMode=false;renderList();document.querySelector('main').scrollTo(0,0)}:goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
+$('home').onclick=MODE?()=>$('pick').click():goHome;$('fhead').onclick=goHome;$('art').onclick=()=>openPl(false);
 function mcmd(){const us=$('murl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/^["']+|["']+$/g,''));
  $('mcmd').textContent='yt-dlp -f "bestvideo[vcodec^=avc1]+bestaudio[ext=m4a]/best[ext=mp4]" --merge-output-format mp4 -o "%(id)s.%(ext)s" --cookies cookies.txt '+(us.length?us:['URL']).map(u=>`"${u}"`).join(' ')}
 $('murl').oninput=mcmd;mcmd();
