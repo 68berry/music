@@ -224,10 +224,15 @@ body.iphone header .pl{border-radius:0;padding:14px 16px calc(14px + env(safe-ar
 body.iphone li{border-bottom-color:transparent}
 body.iphone #selcnt{min-width:3ch;text-align:center;justify-content:center}
 body.iphone #selcnt{border:0;width:calc(3ch + 20px);min-width:calc(3ch + 20px)}
+
+#vhttp{position:fixed;inset:0;background:var(--bg);z-index:8;padding:24px 16px;display:flex;flex-direction:column;gap:14px}
+#vhttp[hidden]{display:none}
+#vhttp textarea{width:100%;font:inherit;color:#fff;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px}
+#vhttp .hb2{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));background:transparent;border:0;font-size:34px}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1205<br>261223-2337</div>
+<div id="verSplash">261224-1329<br>261223-2337</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -264,7 +269,7 @@ body.iphone #selcnt{border:0;width:calc(3ch + 20px);min-width:calc(3ch + 20px)}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1205 261223-2337</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1329 261223-2337</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -293,6 +298,7 @@ body.iphone #selcnt{border:0;width:calc(3ch + 20px);min-width:calc(3ch + 20px)}
 <button id="vr" aria-label="リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
 <button id="v1r" aria-label="1曲リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6M11 10.5l1.5-1V15"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
 </div></section>
+<section id="vhttp" hidden><textarea id="hurl" rows="4" aria-label="URL"></textarea><button id="hbtn">http</button><button class="hb2" id="hhome" aria-label="戻る">🌱</button></section>
 <audio id="au" playsinline></audio>
 <script>
 const $=id=>document.getElementById(id);
@@ -811,7 +817,10 @@ const cutQ=t=>t.split(/\s+/).filter(Boolean).map(u=>{
  return u.replace(/\?[\s\S]*$/,'').replace(/#[\s\S]*$/,'')}).join('\n');
 $('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('ujpg').onclick=async()=>{const t=$('xurl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/#\.jpg$/,'')+'#.jpg').join('\n');if(!t)return;$('xurl').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
-const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
+
+$('hbtn').onclick=async()=>{const t=cutQ($('hurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('hurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('hhome').onclick=()=>{$('vhttp').hidden=true};
+if(MODE==='iphone'){let ht=0,hlp=0;$('home').addEventListener('pointerdown',()=>{hlp=0;ht=setTimeout(()=>{hlp=1;$('vhttp').hidden=false},600)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('home').addEventListener(t,()=>clearTimeout(ht)));$('home').addEventListener('click',e=>{if(hlp){e.stopImmediatePropagation();e.preventDefault();hlp=0}},true)}const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
 const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);toast('復元位置 '+Math.round(pendingSeek)+'秒');
 try{const rr=await (await fetch('/current?t='+pendingSeek,{method:'POST',body:lib[i].blob})).json();
