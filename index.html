@@ -277,7 +277,7 @@ body.ipad .tp code{font-size:10px}
 </style>
 </head>
 <body>
-<div id="verSplash">261225-1546<br>261224-1333</div>
+<div id="verSplash">261225-1719<br>261225-1719</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -314,7 +314,7 @@ body.ipad .tp code{font-size:10px}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261225-1546 261224-1333</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261225-1719 261225-1719</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -871,7 +871,7 @@ const cutQ=t=>t.split(/\s+/).filter(Boolean).map(u=>{
 $('ucp3').onclick=async()=>{const t=cutQ($('xurl').value);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('ujpg').onclick=async()=>{const t=$('xurl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/#\.jpg$/,'')+'#.jpg').join('\n');if(!t)return;$('xurl').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
-$('hbtn').onclick=async()=>{let v=$('hurl').value.trim();if(/instagram\.com\/share\//.test(v)){try{const r=await fetch('/resolve?url='+encodeURIComponent(v));const j=await r.json();if(j.url)v=j.url}catch{}}const t=cutQ(v);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('hurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('hbtn').onclick=async()=>{let v=$('hurl').value.trim();if(/instagram\.com\/share\//.test(v)){try{const r=await fetch('/resolve?url='+encodeURIComponent(v));const j=await r.json();if(j.url)v=j.url;else toast('share変換に失敗しました')}catch{toast('share変換に失敗しました。start.pyを確認してください')}}const t=cutQ(v);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('hurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('hhome').onclick=()=>{$('vhttp').hidden=true};
 if(MODE==='iphone'){let ht=0,hlp=0;$('home').addEventListener('pointerdown',()=>{hlp=0;ht=setTimeout(()=>{hlp=1;$('vhttp').hidden=false},600)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('home').addEventListener(t,()=>clearTimeout(ht)));$('home').addEventListener('click',e=>{if(hlp){e.stopImmediatePropagation();e.preventDefault();hlp=0}},true)}const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
