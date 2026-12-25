@@ -247,10 +247,17 @@ body.ipad .jmp{font-size:52px;width:110px;height:64px}
 
 body.ipad #fth{margin-top:6px;gap:16px}
 body.ipad .tp textarea{rows:1}
+
+body.ipad #tabs{display:flex;flex-direction:column;height:100%;flex:1}
+body.ipad #tabs button{flex:1;width:100%}
+body.ipad #tabs button svg{transform:scale(1.6)}
+body.ipad #tp4{padding-top:22vh;text-align:center}
+body.ipad #tp4 code,body.ipad #tp4 textarea{text-align:left}
+body.ipad #tp4 button{display:inline-flex;margin:8px 6px}
 </style>
 </head>
 <body>
-<div id="verSplash">261224-1628<br>261224-1333</div>
+<div id="verSplash">261225-1451<br>261224-1333</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -287,7 +294,7 @@ body.ipad .tp textarea{rows:1}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261224-1628 261224-1333</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261225-1451 261224-1333</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -331,7 +338,7 @@ if(MODE==='ipad'){
  const h2=document.createElement('div');h2.className='hint';h2.textContent='mp4 DL';tp0.append(h2,...$('tp2').childNodes);
  const tb=document.createElement('div');tb.style.cssText='padding:18px;margin-top:-48px';const h3=document.createElement('div');h3.className='hint';h3.textContent='tools';h3.style.marginTop='0';tb.id='tpTools';tb.className='tp';tb.hidden=true;tb.append(h3,...$('tp5').childNodes);tp0.after(tb);
  const names={0:'edit',4:'http'};
- const IC={0:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">edit</text></svg>',3:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="27" y="44" text-anchor="middle" font-size="17" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">jpg</text><circle cx="50" cy="24" r="6" stroke="#fff" stroke-width="3" fill="none"/></svg>',4:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">http</text><path d="M10 47h44" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'};
+ const IC={0:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">edit</text></svg>',3:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="27" y="44" text-anchor="middle" font-size="17" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">jpg</text><circle cx="50" cy="24" r="6" stroke="#fff" stroke-width="3" fill="none"/></svg>',4:'<svg viewBox="0 0 64 64" width="84" height="84"><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="600" fill="#fff" stroke="#fff" stroke-width="0.6">http</text></svg>'};
 
 
  h3.hidden=true;
@@ -344,9 +351,9 @@ if(MODE==='ipad'){
  tp0.append(...$('tp3').childNodes);
  const wrap=(a,b)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center';a.before(d);d.append(a,b);a.style.flex='1'};
  wrap($('yurl'),$('cp'));wrap($('murl'),$('mcp'));wrap($('gurl'),$('gcp'));
- $('cf').parentElement.after($('ccp'));
- const fth=$('fth');fth.innerHTML='<label for="fvp" style="width:120px;height:80px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">+</label><div id="afterBox" style="width:120px;height:80px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center"></div>';
- $('fcp').textContent='edit';$('fcp').style.cssText='background:#850120;color:#fff;padding:10px 28px';$('afterBox').append($('fcp'));
+ {const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:6px';const lab=document.querySelector('label[for=cfd]');lab.before(col);col.append(lab,$('ccp'))}
+ const fth=$('fth');fth.innerHTML='<label for="fvp" style="width:180px;height:120px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:36px;color:#fff">+</label><div id="afterBox" style="width:180px;height:120px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center"></div>';
+ $('fcp').innerHTML='<svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';$('fcp').style.cssText='background:transparent;padding:6px';$('afterBox').append($('fcp'));document.querySelector('label[for=fvp]').style.display='none';document.querySelector('.fb').parentElement.append(fth);
  document.querySelectorAll('#tp4 .hint').forEach(e=>e.hidden=true);
  document.querySelectorAll('#tabs button').forEach(b=>{const t=+b.dataset.t;if(t===1||t===2||t===3||t===5)b.hidden=true;else{b.setAttribute('aria-label',names[t]);b.innerHTML=IC[t]}});
 }
