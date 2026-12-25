@@ -261,10 +261,14 @@ body.ipad #bkfiles svg{width:84px;height:84px;transform:scale(1.6)}
 body.ipad .tp{color:#98989d}
 body.ipad .tp textarea,body.ipad .tp code{color:#98989d}
 body.ipad .tp button{color:#fff}
+
+body.ipad #bkfiles svg{stroke:#fff}
+body.ipad .tp button{align-self:center}
+body.ipad #fth{align-items:stretch}
 </style>
 </head>
 <body>
-<div id="verSplash">261225-1458<br>261224-1333</div>
+<div id="verSplash">261225-1503<br>261224-1333</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -301,7 +305,7 @@ body.ipad .tp button{color:#fff}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261225-1458 261224-1333</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261225-1503 261224-1333</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -358,7 +362,7 @@ if(MODE==='ipad'){
  tp0.append(...$('tp3').childNodes);
  const wrap=(a,b)=>{const d=document.createElement('div');d.style.cssText='display:flex;gap:8px;align-items:center';a.before(d);d.append(a,b);a.style.flex='1'};
  wrap($('yurl'),$('cp'));wrap($('murl'),$('mcp'));wrap($('gurl'),$('gcp'));
- {const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:column;gap:6px';const lab=document.querySelector('label[for=cfd]');lab.before(col);col.append(lab,$('ccp'))}
+ {const col=document.createElement('div');col.style.cssText='display:flex;flex-direction:row;gap:6px;align-items:center';const lab=document.querySelector('label[for=cfd]');lab.before(col);col.append(lab,$('ccp'))}
  const fth=$('fth');fth.innerHTML='<label for="fvp" style="width:180px;height:120px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:52px;color:#fff">+</label><div id="afterBox" style="width:180px;height:120px;border:1px solid var(--ln);border-radius:10px;display:flex;align-items:center;justify-content:center"></div>';
  $('fcp').innerHTML='<svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 12.5l5 5L20 6.5" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';$('fcp').style.cssText='background:transparent;padding:6px';$('afterBox').append($('fcp'));document.querySelector('label[for=fvp]').style.display='none';document.querySelector('.fb').parentElement.append(fth);
  document.querySelectorAll('#tp4 .hint').forEach(e=>e.hidden=true);
