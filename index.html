@@ -277,7 +277,7 @@ body.ipad .tp code{font-size:10px}
 </style>
 </head>
 <body>
-<div id="verSplash">261226-1358<br>261225-1719</div>
+<div id="verSplash">261226-1721<br>261225-1719</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -319,7 +319,7 @@ https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261226-1358 261225-1719</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261226-1721 261225-1719</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -654,6 +654,25 @@ let sh=0,rp=0,r1=0,wantPlay=0;
 const openPl=v=>{$('vpl').hidden=!v;jumpUI()};
 let lastSave=0,pendingSeek=0,offsetBase=0,trimmed=0,restoring=0;
 const saveState=fin=>{try{if(pid==null)return;const st=JSON.stringify({pid,t:restoring?pendingSeek:(offsetBase+(au.currentTime||0)),want:(wantPlay&&!au.paused)?1:0,ord,sh,rp,at:Date.now()});localStorage.setItem('playState',st);fetch('/state',{method:'POST',body:st,cache:'no-store',keepalive:!!fin}).catch(()=>{})}catch{}};
+
+const rgCache=JSON.parse(localStorage.getItem('rgCache')||'{}');
+async function applyRG(r){
+ if(MODE!=='iphone')return;
+ if(rgCache[r.id]!=null){au.volume=rgCache[r.id];return}
+ au.volume=1;
+ try{
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await ctx.decodeAudioData(await r.blob.arrayBuffer());
+  let sum=0,n=0;
+  for(let c=0;c<buf.numberOfChannels;c++){const d=buf.getChannelData(c);for(let i=0;i<d.length;i+=16){sum+=d[i]*d[i];n++}}
+  const rms=Math.sqrt(sum/Math.max(n,1));
+  const target=0.09;
+  const vol=Math.max(0.15,Math.min(1,target/Math.max(rms,0.0001)));
+  rgCache[r.id]=vol;localStorage.setItem('rgCache',JSON.stringify(rgCache));
+  if(pid===r.id)au.volume=vol;
+  ctx.close();
+ }catch{}
+}
 function play(i,open,keep){
  const r=lib[i];if(!r)return;wantPlay=1;offsetBase=0;trimmed=0;if(!keep)pendingSeek=0;pid=r.id;if(!ord.includes(pid))buildOrd();
  if(curUrl)URL.revokeObjectURL(curUrl);curUrl=URL.createObjectURL(r.blob);au.src=curUrl;au.play().catch(e=>{if(e&&e.name==='NotAllowedError')return;setTimeout(()=>au.play().catch(()=>{}),500)});
@@ -662,7 +681,7 @@ function play(i,open,keep){
  $('v1').textContent=r.title;$('v2').textContent=r.artist||'';$('v3').textContent=r.album||'';
  for(const id of['pa','vart']){$(id).src=artUrl;$(id).hidden=!artUrl}
  if('mediaSession' in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:r.title,artist:r.artist||'',album:r.album||'',artwork:artUrl?[{src:artUrl,sizes:'600x600',type:r.art.type||'image/jpeg'}]:[]});
- renderList();saveState();if(open)openPl(true);
+ renderList();saveState();applyRG(r);if(open)openPl(true);
 }
 const ci=()=>lib.findIndex(r=>r.id===pid);
 const baseIds=()=>{const vis=lib.filter(r=>!hroot.has(r.id)).map(r=>r.id),q=(qids||vis).filter(id=>lib.some(r=>r.id===id));return q.length?q:vis};
