@@ -283,7 +283,7 @@ body.iphone #home{font-size:48px!important;width:90px;height:72px}
 </style>
 </head>
 <body>
-<div id="verSplash">261227-1923<br>261227-1815</div>
+<div id="verSplash">261227-2337<br>261227-1815</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -306,11 +306,10 @@ body.iphone #home{font-size:48px!important;width:90px;height:72px}
 <div class="hint" style="margin:0">mp4リスト</div><code id="ucmd1" class="pre"></code><button id="ucp1" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">jpgリスト</div><code id="ucmd2" class="pre"></code><button id="ucp2" aria-label="コピー" style="width:72px;height:40px"></button>
 <div class="hint" style="margin:18px 0 0">X URL</div>
-<textarea id="xurl" rows="2" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"></textarea><div style="color:#98989d;font-size:13px;line-height:1.7;text-align:left">
+<textarea id="xurl" rows="2" style="margin:0" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"></textarea><div id="xexp" style="color:#98989d;font-size:13px;line-height:1.7;text-align:left">
 https://www.youtube.com/watch?v=abc123&amp;si=xyz<br>→ https://www.youtube.com/watch?v=abc123<br>
 https://www.instagram.com/share/XXXX/<br>→ https://www.instagram.com/p/YYYY/<br>
-https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890<br>
-クエリ（?以降）を消してコピーします
+https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
 </div><button id="ucp3" aria-label="コピー" style="width:72px;height:40px"></button><button id="ujpg" style="width:72px;height:40px">+jpg</button>
 </section>
 <section class="tp" id="tp5" hidden>
@@ -325,7 +324,7 @@ https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261227-1923 261227-1815</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261227-2337 261227-1815</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -354,7 +353,7 @@ https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
 <button id="vr" aria-label="リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
 <button id="v1r" aria-label="1曲リピート"><svg viewBox="0 0 24 24"><path d="M5 12V9a3 3 0 013-3h10M19 12v3a3 3 0 01-3 3H6M11 10.5l1.5-1V15"/><circle cx="19" cy="6" r="1.3"/><circle cx="5" cy="18" r="1.3"/></svg></button>
 </div></section>
-<section id="vhttp" hidden><div style="color:#98989d;font-size:13px;line-height:1.7;text-align:left">
+<section id="vhttp" hidden><div id="hexp" style="color:#98989d;font-size:13px;line-height:1.7;text-align:left">
 https://www.youtube.com/watch?v=abc123&amp;si=xyz<br>→ https://www.youtube.com/watch?v=abc123<br>
 https://www.instagram.com/share/XXXX/<br>→ https://www.instagram.com/p/YYYY/<br>
 https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
@@ -908,6 +907,10 @@ else au.src='/current.m4a?t='+Date.now()}catch{}
 restoring=0;
 const seek=()=>{try{if(!trimmed&&pendingSeek>1&&(!au.duration||pendingSeek<au.duration-1))au.currentTime=pendingSeek}catch{}};seek();au.addEventListener('loadedmetadata',seek);au.addEventListener('canplay',seek);au.addEventListener('durationchange',seek);if(!st.want){wantPlay=0;au.pause()}saveState()}catch{restoring=0}};
 load().then(restoreState);
+
+const expHTML=v=>v?E(v)+'<br>→ '+E(cutQ(v)):'https://www.youtube.com/watch?v=abc123&si=xyz<br>→ https://www.youtube.com/watch?v=abc123<br>https://www.instagram.com/share/XXXX/<br>→ https://www.instagram.com/p/YYYY/<br>https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890';
+$('xurl').oninput=()=>$('xexp').innerHTML=expHTML($('xurl').value.trim());
+$('hurl').oninput=()=>$('hexp').innerHTML=expHTML($('hurl').value.trim());
 </script>
 </body>
 </html>
