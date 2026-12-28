@@ -284,7 +284,7 @@ body.iphone #home{font-size:48px!important;width:90px;height:72px}
 </style>
 </head>
 <body>
-<div id="verSplash">261228-2031<br>261228-1216</div>
+<div id="verSplash">261228-2033<br>261228-1216</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -325,7 +325,7 @@ https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261228-2031 261228-1216</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261228-2033 261228-1216</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -897,9 +897,9 @@ $('hbtn').onclick=async()=>{let toks=$('hurl').value.trim().split(/\s+/).filter(
 
 if(MODE==='iphone'){let ht=0,hlp=0;$('home').addEventListener('pointerdown',()=>{hlp=0;ht=setTimeout(()=>{hlp=1;$('vhttp').hidden=false},600)});['pointerup','pointercancel','pointerleave'].forEach(t=>$('home').addEventListener(t,()=>clearTimeout(ht)));$('home').addEventListener('click',e=>{if(hlp){e.stopImmediatePropagation();e.preventDefault();hlp=0}},true)}const askPersist=()=>{try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch{}};
 askPersist();
-const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);toast('復元位置 '+Math.round(pendingSeek)+'秒');
+const restoreState=async()=>{try{let st=null;try{const r=await fetch('/state');if(r.ok)st=await r.json()}catch{}if(!st||st.pid==null)st=JSON.parse(localStorage.getItem('playState')||'null');if(!st)return;const i=lib.findIndex(r=>r.id===st.pid);if(i<0)return;sh=st.sh||0;rp=st.rp||0;ord=(st.ord||[]).filter(id=>lib.some(r=>r.id===id));const el=(st.want&&st.at)?(Date.now()-st.at)/1000:0;pendingSeek=(st.t||0)+((el>0&&el<14400)?el:0);restoring=1;play(i,false,true);
 try{const rr=await (await fetch('/current?t='+pendingSeek,{method:'POST',body:lib[i].blob})).json();
-if(rr.trimmed){trimmed=1;offsetBase=pendingSeek;pendingSeek=0;au.src='/trim.m4a?t='+Date.now();toast('途中再生の準備ができました')}
+if(rr.trimmed){trimmed=1;offsetBase=pendingSeek;pendingSeek=0;au.src='/trim.m4a?t='+Date.now();}
 else au.src='/current.m4a?t='+Date.now()}catch{}
 restoring=0;
 const seek=()=>{try{if(!trimmed&&pendingSeek>1&&(!au.duration||pendingSeek<au.duration-1))au.currentTime=pendingSeek}catch{}};seek();au.addEventListener('loadedmetadata',seek);au.addEventListener('canplay',seek);au.addEventListener('durationchange',seek);if(!st.want){wantPlay=0;au.pause()}saveState()}catch{restoring=0}};
