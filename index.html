@@ -287,10 +287,11 @@ body:not(.iphone) #vhttp{display:none}
 body.ipad #tabs button svg{width:42px;height:42px}
 body.ipad #tabs button.on svg,body.ipad #tabs button[aria-selected=true] svg{stroke:#060608}
 body.ipad header{width:76px;border-right:0}body.ipad #tabs button.on,body.ipad #tabs button[aria-selected=true]{background:#850120}
+body.ipad #tabs{gap:0}body.ipad header{gap:0;padding-left:0;padding-right:0}
 </style>
 </head>
 <body>
-<div id="verSplash">261229-0354<br>261228-2051</div>
+<div id="verSplash">261229-0356<br>261228-2051</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -328,7 +329,7 @@ body.ipad header{width:76px;border-right:0}body.ipad #tabs button.on,body.ipad #
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261229-0354 261228-2051</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261229-0356 261228-2051</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -1026,9 +1027,6 @@ if(MODE==='ipad'){
 if(MODE==='ipad'){
  const paint3=()=>{const f=$('bkfiles');if(f)f.style.background=(tabi===0?'#850120':'#060608')};
  document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>setTimeout(paint3,0)));paint3();
- const linkify=ids=>ids.forEach(id=>{const e=$(id)||document.querySelector('label[for='+id+']');if(e){e.style.background='transparent';e.style.border='0';e.style.color='#fff';e.style.padding='14px 18px';e.style.height='auto';e.style.lineHeight='1';e.style.width='auto'}});
- linkify(['cp','cfd','ccp','mcp','gcp','ucp1','ucp2','ucp3','ujpg']);
- document.querySelectorAll('button').forEach(b=>{if(b.textContent==='×'&&b.id!=='memocl'){b.style.background='transparent';b.style.border='0';b.style.color='#fff';b.style.padding='14px 18px';b.style.height='auto';b.style.lineHeight='1';b.style.width='auto'}});
 }
 </script>
 </body>
