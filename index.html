@@ -286,7 +286,7 @@ body:not(.iphone) #vhttp{display:none}
 </style>
 </head>
 <body>
-<div id="verSplash">261229-0234<br>261228-2051</div>
+<div id="verSplash">261229-0239<br>261228-2051</div>
 <main>
 <section id="vlib">
 <section class="tp" id="tp0" hidden>
@@ -306,11 +306,8 @@ body:not(.iphone) #vhttp{display:none}
 <code id="fcmd"></code><button id="fcp" aria-label="コピー" style="width:72px;height:40px"></button>
 </section><section class="tp" id="tp4" hidden>
 <textarea id="uurl" rows="2" aria-label="URL" style="margin:0"></textarea>
-<div style="display:flex;justify-content:center;gap:12px;margin-top:10px"><button id="ucp1" style="width:140px;height:48px">mp4 list</button><button id="ucp2" style="width:140px;height:48px">jpg list</button></div>
+<div style="display:flex;justify-content:center;gap:12px;margin-top:10px"><button id="ucp1" style="width:140px;height:48px">mp4 list</button><button id="ucp2" style="width:140px;height:48px">jpg list</button><button id="ucp3" style="width:140px;height:48px">http</button><button id="ujpg" style="width:140px;height:48px">+jpg</button><button id="ucl" style="width:72px;height:48px">×</button></div>
 <code id="ucmd1" class="pre" style="display:none;min-height:72px"></code><code id="ucmd2" class="pre" style="display:none;min-height:72px"></code>
-<div style="min-height:72px"></div>
-<textarea id="xurl" rows="2" style="margin:0" inputmode="url" autocapitalize="off" autocomplete="off" aria-label="X URL"></textarea>
-<div style="display:flex;justify-content:center;gap:12px;margin-top:10px"><button id="ucp3" style="width:140px;height:48px">http</button><button id="ujpg" style="width:140px;height:48px">+jpg</button></div>
 <div id="xexp" style="color:#98989d;font-size:13px;line-height:1.7;text-align:left;min-height:44px"></div>
 <textarea id="memo" rows="8" aria-label="作業結果" style="margin:0;width:100%"></textarea>
 <div style="display:flex;justify-content:center;gap:12px;margin-top:10px"><button id="memocp" style="width:140px;height:48px">c</button><button id="memocl" style="width:140px;height:48px">×</button></div>
@@ -327,7 +324,7 @@ body:not(.iphone) #vhttp{display:none}
 <div id="lhead"><div id="fhead" hidden><span id="ficon"></span><span id="fname"></span></div></div>
 <div id="selbar" class="row" hidden style="margin:0 0 8px;align-items:center"><span id="selcnt" class="hint" style="margin:0"></span><button id="sall" class="s">All</button><button id="sedit" aria-label="一括編集" style="width:56px"></button><button id="sfold" class="s" aria-label="フォルダへ追加"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z"/></svg></button><button id="sdel" class="s">Del</button><button id="sdelall" class="s">AllDel</button><button id="sundo" class="s">Undo</button></div>
 <ul id="list"></ul>
-<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261229-0234 261228-2051</p>
+<p class="hint" id="ver" hidden style="text-align:center;margin-top:24px">261229-0239 261228-2051</p>
 </section>
 <section id="vedit" hidden>
 <p id="binfo" class="hint" hidden></p>
@@ -885,15 +882,15 @@ function ucmd(){
  $('ucmd2').textContent=`python3 -c "import sys,json,urllib.request as u;d=json.load(u.urlopen('https://api.fxtwitter.com/'+sys.argv[1].split('x.com/')[1].split('?')[0]));[print(p['url']+'#.jpg') for p in d['tweet']['media']['photos']]" "${u}" | pbcopy`;
 }
 $('uurl').oninput=()=>{ucd=[0,0];ucmd()};ucmd();
-async function ucopy(i){try{await navigator.clipboard.writeText($('ucmd'+(i+1)).textContent);toast('コピーしました');ucd[i]=1;if(ucd[0]&&ucd[1]){$('uurl').value='';ucd=[0,0];ucmd()}}catch{toast('コピーに失敗しました。長押しで選択してください')}}
+async function ucopy(i){try{await navigator.clipboard.writeText($('ucmd'+(i+1)).textContent);toast('コピーしました');ucd[i]=1;}catch{toast('コピーに失敗しました。長押しで選択してください')}}
 $('ucp1').onclick=()=>{$('ucmd1').style.display='block';$('ucmd2').style.display='none';ucopy(0)};$('ucp2').onclick=()=>{$('ucmd2').style.display='block';$('ucmd1').style.display='none';ucopy(1)};
 document.querySelectorAll('.tl').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}});
 const cutQ=t=>t.split(/\s+/).filter(Boolean).map(u=>{
  const m=u.match(/youtu\.be\/([\w-]+)/);if(m)return 'https://www.youtube.com/watch?v='+m[1];
  const w=u.match(/youtube\.com\/(?:shorts\/|live\/)([\w-]+)/)||u.match(/youtube\.com\/watch\?[^#]*[?&]v=([\w-]+)/)||u.match(/youtube\.com\/watch\?v=([\w-]+)/);if(w)return 'https://www.youtube.com/watch?v='+w[1];
  return u.replace(/\?[\s\S]*$/,'').replace(/#[\s\S]*$/,'')}).join('\n');
-$('ucp3').onclick=async()=>{let v=$('xurl').value.trim();if(/(instagram\.com\/share\/|vm\.tiktok\.com\/|vt\.tiktok\.com\/)/.test(v)){try{const r=await fetch(v);if(r.url)v=r.url}catch{}}const t=cutQ(v);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('xurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
-$('ujpg').onclick=async()=>{const t=$('xurl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/#\.jpg$/,'')+'#.jpg').join('\n');if(!t)return;$('xurl').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('ucp3').onclick=async()=>{let v=$('uurl').value.trim();if(/(instagram\.com\/share\/|vm\.tiktok\.com\/|vt\.tiktok\.com\/)/.test(v)){try{const r=await fetch(v);if(r.url)v=r.url}catch{}}const t=cutQ(v);if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
+$('ujpg').onclick=async()=>{const t=$('uurl').value.split(/\s+/).filter(Boolean).map(u=>u.replace(/#\.jpg$/,'')+'#.jpg').join('\n');if(!t)return;$('uurl').value=t;try{await navigator.clipboard.writeText(t);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
 $('hbtn').onclick=async()=>{let toks=$('hurl').value.trim().split(/\s+/).filter(Boolean);for(let i=0;i<toks.length;i++){if(/(instagram\.com\/share\/|vm\.tiktok\.com\/|vt\.tiktok\.com\/)/.test(toks[i])){try{const r=await fetch('/resolve?url='+encodeURIComponent(toks[i]));const j=await r.json();if(j.url)toks[i]=j.url;else toast('share変換に失敗しました')}catch{toast('share変換に失敗しました。start.pyを確認してください')}}}const t=cutQ(toks.join(' '));if(!t)return;try{await navigator.clipboard.writeText(t);toast('コピーしました');$('hurl').value=''}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 
@@ -908,11 +905,12 @@ const seek=()=>{try{if(!trimmed&&pendingSeek>1&&(!au.duration||pendingSeek<au.du
 load().then(()=>{if(MODE!=='iphone')restoreState()});
 
 const expHTML=v=>v?E(v)+'<br>→ '+E(cutQ(v)):'https://www.youtube.com/watch?v=abc123&si=xyz<br>→ https://www.youtube.com/watch?v=abc123<br>https://www.instagram.com/share/XXXX/<br>→ https://www.instagram.com/p/YYYY/<br>https://vm.tiktok.com/XXXX/<br>→ https://www.tiktok.com/@user/video/1234567890';
-$('xurl').oninput=()=>$('xexp').innerHTML=expHTML($('xurl').value.trim());
+$('uurl').oninput=()=>$('xexp').innerHTML=expHTML($('uurl').value.trim());
 $('hurl').oninput=()=>$('hexp').innerHTML=expHTML($('hurl').value.trim());
 
 $('memocp').onclick=async()=>{try{await navigator.clipboard.writeText($('memo').value);toast('コピーしました')}catch{toast('コピーに失敗しました。長押しで選択してください')}};
 $('memocl').onclick=()=>{$('memo').value=''};
+$('ucl').onclick=()=>{$('uurl').value='';ucmd()};
 </script>
 </body>
 </html>
