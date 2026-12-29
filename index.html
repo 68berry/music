@@ -935,7 +935,7 @@ if(MODE==='ipad'){
  $('murl').parentElement.after(row);
  const memo=$('memo'),mc=$('memocp'),ml=$('memocl');
  if(memo){row.after(memo);const mr=document.createElement('div');mr.style.cssText='display:flex;justify-content:center;gap:12px;margin-top:10px';mr.append(mc,ml);memo.after(mr)}
- ['uurl','ucmd1','ucmd2'].forEach(id=>{const u=$(id);if(u){u.style.display='none';$('tp0').append(u)}})const tp4=$('tp4');if(tp4)tp4.remove();
+ ['uurl','ucmd1','ucmd2'].forEach(id=>{const u=$(id);if(u){u.style.display='none';$('tp0').append(u)}});const tp4=$('tp4');if(tp4)tp4.remove();
  document.querySelectorAll('#tabs button[data-t="4"]').forEach(b=>b.hidden=true);
 }
 
